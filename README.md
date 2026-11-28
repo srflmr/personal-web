@@ -56,9 +56,11 @@ Set `DB_PASSWORD` and `DB_ROOT_PASSWORD` in `.env`, then start MySQL and create 
 
 ```bash
 docker compose up -d --wait    # starts MySQL 9.7 on 127.0.0.1:3306 and waits until it is ready
-php artisan migrate
+php artisan migrate --seed     # creates the tables, then adds the real projects and articles plus demo data
 php artisan serve
 ```
+
+To start over with a clean database, run `php artisan migrate:fresh --seed`. This deletes all data.
 
 To use an existing MySQL server instead of Docker, create an empty database and a user for it, set the `DB_*` values in `.env` to match, and skip the `docker compose` command.
 
