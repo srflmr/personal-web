@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\AuthController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\Manage;
 use App\Http\Controllers\PortfolioController;
 use Illuminate\Support\Facades\Route;
 
@@ -17,4 +19,24 @@ Route::group(['prefix' => 'portfolio', 'controller' => PortfolioController::clas
 Route::group(['prefix' => 'blog', 'controller' => BlogController::class], function () {
     Route::get('/', 'index')->name('blog.index');
     Route::get('/{slug}', 'show')->where('slug', '[a-z0-9-]{1,170}')->name('blog.show');
+});
+
+// Sign-in pages are never stored by the browser or shared caches.
+Route::middleware(['guest', 'cache.headers:no_store;private'])->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:login')->name('login.store');
+});
+
+Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth')->name('logout');
+
+// Content management: signed in (auth), signed out everywhere after a password change
+// (auth.session), and allowed to manage content (can:manage-content, admins only).
+Route::group([
+    'prefix' => 'manage',
+    'as' => 'manage.',
+    'middleware' => ['auth', 'auth.session', 'can:manage-content', 'cache.headers:no_store;private'],
+], function () {
+    Route::redirect('/', '/manage/portfolios')->name('index');
+
+    Route::get('/portfolios', [Manage\PortfolioController::class, 'index'])->name('portfolios.index');
 });

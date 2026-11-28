@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             ContentSeeder::class,
             DemoSeeder::class,
+            AdminSeeder::class,
         ]);
     }
 }

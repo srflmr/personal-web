@@ -2,8 +2,14 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Pagination\Paginator;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Support\Str;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -22,5 +28,20 @@ class AppServiceProvider extends ServiceProvider
     {
         // Laravel's own pagination links, with Bootstrap 5 markup.
         Paginator::useBootstrapFive();
+
+        // Signing in proves who someone is; this rule decides who may manage content.
+        Gate::define('manage-content', fn (User $user) => $user->is_admin === true);
+
+        // Two limits on sign-in attempts: 5 per minute for one email from one address
+        // (guessing one password), and 20 per minute from one address (trying many emails).
+        RateLimiter::for('login', function (Request $request) {
+            $email = $request->input('email');
+            $email = is_string($email) ? Str::lower(trim($email)) : '';
+
+            return [
+                Limit::perMinute(5)->by('email:'.$email.'|'.$request->ip()),
+                Limit::perMinute(20)->by('ip:'.$request->ip()),
+            ];
+        });
     }
 }

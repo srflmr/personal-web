@@ -58,7 +58,7 @@ Examples: `feat(blog): add article detail page`, `fix(layout): keep navbar links
 
 ### Blade
 
-- Every page starts with `@extends('layout.default')` on the first line.
+- Every page starts with `@extends(...)` on the first line: `layout.default` for the public site, `layout.admin` for the sign-in and admin pages.
 - Output uses `{{ }}`. The only `{!! !!}` in the project renders article HTML produced by `Str::markdown()` with `html_input => 'strip'` and `allow_unsafe_links => false`.
 - No `@php` blocks, no inline `<script>` or `<style>`, and no `style="..."` attributes. The Content Security Policy blocks them.
 - Components are anonymous components in `resources/views/components` and declare their data with `@props`.

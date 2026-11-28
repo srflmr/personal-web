@@ -52,11 +52,11 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-Set `DB_PASSWORD` and `DB_ROOT_PASSWORD` in `.env`, then start MySQL and create the tables:
+In `.env`, set `DB_PASSWORD` and `DB_ROOT_PASSWORD`, and the admin account: `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` (16 to 128 characters, not found in known data breaches; there is no default). Then start MySQL and create the tables:
 
 ```bash
 docker compose up -d --wait    # starts MySQL 9.7 on 127.0.0.1:3306 and waits until it is ready
-php artisan migrate --seed     # creates the tables, then adds the real projects and articles plus demo data
+php artisan migrate --seed     # creates the tables, adds the real projects and articles plus demo data, and the admin account
 php artisan storage:link       # makes images in storage/app/public reachable at /storage
 php artisan serve
 ```
@@ -65,7 +65,11 @@ To start over with a clean database, run `php artisan migrate:fresh --seed`. Thi
 
 To use an existing MySQL server instead of Docker, create an empty database and a user for it, set the `DB_*` values in `.env` to match, and skip the `docker compose` command.
 
-Open http://127.0.0.1:8000 in a browser.
+Open http://127.0.0.1:8000 in a browser. The admin pages are at http://127.0.0.1:8000/login; the site does not link to them.
+
+To change the admin password, set a new `ADMIN_PASSWORD` in `.env` and run `php artisan db:seed --class=AdminSeeder`. Browsers that are still signed in are signed out.
+
+Passwords are hashed with Argon2id (`HASH_DRIVER=argon2id`). If `php -r "var_dump(defined('PASSWORD_ARGON2ID'));"` prints `false`, set `HASH_DRIVER=bcrypt` instead.
 
 ### Run the checks
 
@@ -80,7 +84,8 @@ php artisan test
 app/Http/Controllers/          HomeController, PortfolioController, BlogController
 app/Http/Middleware/           SecurityHeaders (response security headers)
 bootstrap/app.php              registers SecurityHeaders for every response
-config/site.php                name, role, tagline, email, navigation, social links
+config/site.php                name, role, tagline, email, navigation (site and admin), social links
+config/admin.php               the admin account, read from ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD in .env
 app/Models/                    Portfolio, Technology, Blog, Category, BlogSource, BlogComment
 database/migrations/           tables for projects, articles, sources, and comments
 database/factories/            demo data for projects, articles, and comments
@@ -89,14 +94,16 @@ database/seeders/data/         the real projects and articles, as PHP arrays rea
 database/seeders/images/       project images, copied to public storage by ContentSeeder
 docs/screenshots/              images used in this README
 public/css/style.css           design tokens, tile layout, light and dark themes
+public/css/admin.css           admin layout, loaded only by layout.admin
 public/js/theme.js             light, dark, and auto theme switcher
 public/js/code-highlight.js    colours code blocks on the article page
 public/fonts/                  Geist Sans and Geist Mono (woff2) and their license
 public/images/                 profile photo, certification badges, illustrations
-resources/views/layout/        default.blade.php, the shared page layout
-resources/views/components/    navbar, footer, section-heading, portfolio-card, blog-card, filter-form, empty-results
-resources/views/               home, about, contact, portfolio/, blog/, errors/ (403, 404, 419, 429)
-routes/web.php                 seven named GET routes
+resources/views/layout/        default.blade.php (public site) and admin.blade.php (sign-in and admin pages)
+resources/views/components/    navbar, footer, section-heading, portfolio-card, blog-card, filter-form, empty-results,
+                               flash, form/input, admin/sidebar, admin/topbar, admin/toolbar
+resources/views/               home, about, contact, portfolio/, blog/, auth/login, manage/, errors/ (403, 404, 419, 429)
+routes/web.php                 named routes for the site, sign-in, and the admin pages
 ```
 
 ## Laravel features map
@@ -106,8 +113,8 @@ routes/web.php                 seven named GET routes
 | Routing | `routes/web.php`: named routes, `Route::group` with `prefix` and `controller` for Portfolio and Blog, slug parameters constrained with `->where('slug', '[a-z0-9-]{1,170}')` |
 | Controllers | `app/Http/Controllers/HomeController.php`, `PortfolioController.php`, `BlogController.php`: read content through the Eloquent models with search, sort, and pagination, find items by slug with `firstOrFail()` (404 when missing), and pass data to the views |
 | Views and Blade | `resources/views/`: `{{ }}` output, `@foreach`, `@forelse`, `@if` / `@elseif` / `@else`, `@isset`, `@unless`, `@empty`, `@class` |
-| Layout | `resources/views/layout/default.blade.php` with `@yield`; every page starts with `@extends('layout.default')` and fills `@section('title')` and `@section('content')` |
-| Components | Anonymous components in `resources/views/components/` with `@props`, used as `<x-navbar>`, `<x-footer>`, `<x-section-heading>`, `<x-portfolio-card>`, `<x-blog-card>`, `<x-filter-form>`, and `<x-empty-results>` |
+| Layout | `resources/views/layout/default.blade.php` (public) and `layout/admin.blade.php` (sign-in and admin) with `@yield`; every page starts with `@extends(...)` and fills `@section('title')` and `@section('content')` |
+| Components | Anonymous components in `resources/views/components/` with `@props`, used as `<x-navbar>`, `<x-footer>`, `<x-section-heading>`, `<x-portfolio-card>`, `<x-blog-card>`, `<x-filter-form>`, `<x-empty-results>`, `<x-flash>`, `<x-form.input>`, and `<x-admin.sidebar>` / `<x-admin.topbar>` / `<x-admin.toolbar>` |
 
 Output of `php artisan route:list --except-vendor`:
 
@@ -117,10 +124,15 @@ Output of `php artisan route:list --except-vendor`:
  GET|HEAD blog .. blog.index › BlogController@index
  GET|HEAD blog/{slug} .. blog.show › BlogController@show
  GET|HEAD contact .. contact › HomeController@contact
+ GET|HEAD login .. login › AuthController@showLogin
+ POST login .. login.store › AuthController@login
+ POST logout .. logout › AuthController@logout
+ ANY manage .. manage.index › Illuminate\Routing › RedirectController
+ GET|HEAD manage/portfolios .. manage.portfolios.index › Manage\PortfolioController@index
  GET|HEAD portfolio .. portfolio.index › PortfolioController@index
  GET|HEAD portfolio/{slug} .. portfolio.show › PortfolioController@show
 
- Showing [7] routes
+ Showing [12] routes
 ```
 
 ## Architecture
@@ -152,6 +164,10 @@ flowchart LR
 - **Content Security Policy without `unsafe-inline`**: scripts, styles, and fonts load only from the site itself and jsDelivr. The views contain no inline scripts, inline styles, or `style` attributes, and the theme switcher is the external file `public/js/theme.js`, which sets the theme before the first paint.
 - **Output escaping**: all output uses `{{ }}`. The one exception is the article body, which is produced by `Blog::renderMarkdown()` with `html_input => 'strip'`, `allow_unsafe_links => false`, and limits on nesting depth and delimiters.
 - **Input constraints**: slug parameters only accept `[a-z0-9-]{1,170}`, and unknown slugs return 404.
+- **Admin sign-in** (`AuthController`): Laravel's `Auth::attempt()`, one error message for every failure, a new session id after sign-in, and no "remember me". Attempts are limited to 5 per minute for one email from one address and 20 per minute from one address. Failed attempts are logged without the password.
+- **Admin password**: 16 to 128 characters, checked against known data breaches when the account is created, and hashed with Argon2id.
+- **Authorization**: the `/manage` pages need a signed-in user whose `is_admin` flag is set (Gate `manage-content`); other users get 403. `is_admin` is not mass assignable. Open sessions are signed out when the admin password changes (`auth.session`).
+- **Admin pages** are sent with `Cache-Control: no-store, private` and a `noindex, nofollow` robots tag, and the session data is encrypted (`SESSION_ENCRYPT=true`).
 - **Third-party assets** are pinned to exact versions and loaded with `integrity` hashes. Fonts are self-hosted.
 - **External links** that open in a new tab use `rel="noopener noreferrer"`.
 - **Secrets**: `.env` is not committed, and `.env.example` contains no secrets.
