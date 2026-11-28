@@ -28,17 +28,19 @@ Personal website of Isrofil Amar, a cyber threat detection engineer, built with 
 | CSS framework | Bootstrap 5.3.9 and Bootstrap Icons 1.13.2, loaded from jsDelivr with Subresource Integrity |
 | Fonts | Geist Sans and Geist Mono, self-hosted in `public/fonts` |
 | Styles and scripts | Plain CSS in `public/css/style.css` and plain JavaScript in `public/js/theme.js`, no build step |
-| Content | PHP arrays in `database/` and `config/site.php` (no database needed) |
+| Content | PHP arrays in `database/` and `config/site.php` |
+| Database | MySQL 9.7, run locally with Docker Compose (`compose.yaml`) |
 | Tests and style | PHPUnit, Laravel Pint |
 
 ## Getting started
 
 ### Requirements
 
-- PHP 8.3 or newer (the dependency lock file targets PHP 8.3)
+- PHP 8.3 or newer with the `pdo_mysql` extension (the dependency lock file targets PHP 8.3)
 - Composer
+- Docker with Docker Compose, or an existing MySQL server
 
-No database, Node.js, or npm is needed.
+Node.js and npm are not needed.
 
 ### Install and run
 
@@ -48,8 +50,17 @@ cd personal-web
 composer install
 cp .env.example .env
 php artisan key:generate
+```
+
+Set `DB_PASSWORD` and `DB_ROOT_PASSWORD` in `.env`, then start MySQL and create the tables:
+
+```bash
+docker compose up -d --wait    # starts MySQL 9.7 on 127.0.0.1:3306 and waits until it is ready
+php artisan migrate
 php artisan serve
 ```
+
+To use an existing MySQL server instead of Docker, create an empty database and a user for it, set the `DB_*` values in `.env` to match, and skip the `docker compose` command.
 
 Open http://127.0.0.1:8000 in a browser.
 
