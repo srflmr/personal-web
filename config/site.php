@@ -21,6 +21,14 @@ return [
         ['label' => 'Contact', 'route' => 'contact'],
     ],
 
+    // Admin sidebar, grouped by section. 'active' lists the route names that highlight the item.
+    // Each admin page adds its item here when it is added.
+    'admin_navigation' => [
+        'Portfolio' => [
+            ['label' => 'Projects', 'icon' => 'grid-1x2', 'route' => 'manage.portfolios.index', 'active' => ['manage.portfolios.index']],
+        ],
+    ],
+
     // 'icon' is a Bootstrap Icons name without the "bi-" prefix.
     'social' => [
         [

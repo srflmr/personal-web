@@ -692,6 +692,40 @@ h3,
     background-color: var(--bs-primary);
 }
 
+/* Field-level errors: Bootstrap's invalid styles, tuned for contrast in both themes. */
+.invalid-feedback {
+    font-size: 0.875rem;
+}
+
+[data-bs-theme="dark"] .invalid-feedback {
+    color: #fca5a5;
+}
+
+/* Messages after sign-in, saving, deleting, and moderation. */
+.flash {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    padding: 0.875rem 1.125rem;
+    border-radius: 1rem;
+    border: 1px solid transparent;
+}
+
+.flash-success {
+    color: var(--site-accent-ink);
+    background-color: var(--site-accent-bg);
+}
+
+.flash-error {
+    color: #7f1d1d;
+    background-color: #fee2e2;
+}
+
+[data-bs-theme="dark"] .flash-error {
+    color: #fecaca;
+    background-color: #450a0a;
+}
+
 /* Filter bar (search, sort, Apply) at the top of the project and article lists. */
 .filter-bar {
     display: grid;
