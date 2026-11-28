@@ -1,6 +1,7 @@
 <?php
 
-// Blog articles, newest first. Key names match the planned database columns.
+// The real articles, read by ContentSeeder. Key names match the database columns, except
+// 'category' (the category name) and 'sources' (rows for blog_sources).
 // 'content' is Markdown; slugs are fixed and not derived from the title.
 return [
     [
@@ -39,7 +40,6 @@ return [
 
             None of this needs a new platform. Put the rules you already have in a repository, write down the goal, blind spots, and validation steps for the ones that matter most, and ask a colleague to review the next change before it ships. The rules stay the same at first; what changes is that you can explain them, test them, and undo them.
             MD,
-        'image' => 'images/blog/detection-engineering.svg',
         'published_at' => '2026-11-16',
         'sources' => [
             ['title' => 'Palantir, "Alerting and Detection Strategies Framework" (MIT License)', 'url' => 'https://github.com/palantir/alerting-detection-strategy-framework'],
@@ -84,7 +84,6 @@ return [
 
             © 2026 The MITRE Corporation. This work is reproduced and distributed with the permission of The MITRE Corporation.
             MD,
-        'image' => 'images/blog/detection-engineering.svg',
         'published_at' => '2026-11-12',
         'sources' => [
             ['title' => 'MITRE ATT&CK', 'url' => 'https://attack.mitre.org/'],
@@ -135,7 +134,6 @@ return [
 
             My own conclusion from these rules is to publish one gateway and nothing else. In my hydroponic monitoring project, 22 services run in Docker Compose as non-root users, and Traefik with Authelia is the only entry point. Every other service is reachable only through it. None of these settings is difficult. The work is in applying them to every service, not only to the ones that look important.
             MD,
-        'image' => 'images/blog/security-engineering.svg',
         'published_at' => '2026-11-09',
         'sources' => [
             ['title' => 'OWASP Cheat Sheet Series, "Docker Security Cheat Sheet"', 'url' => 'https://cheatsheetseries.owasp.org/cheatsheets/Docker_Security_Cheat_Sheet.html'],
@@ -197,7 +195,6 @@ return [
 
             The same cleaned list can feed a SIEM watchlist, a firewall rule set, or an EDR import, each with its own output format. I built a small terminal tool for the Defender case because preparing these files by hand was a repetitive part of my work. Whatever the tool, the principle is the same: normalize first, then convert for each destination.
             MD,
-        'image' => 'images/blog/detection-engineering.svg',
         'published_at' => '2026-11-05',
         'sources' => [
             ['title' => 'Microsoft Learn, "Manage indicators" (Defender for Endpoint)', 'url' => 'https://learn.microsoft.com/defender-endpoint/indicator-manage'],
@@ -269,7 +266,6 @@ return [
 
             A Sigma rule does not run anywhere by itself. Conversion tooling turns it into a query for a specific platform: the SigmaHQ repository points to Sigma CLI as the official command-line converter and to pySigma for building conversion into your own tools. The same repository holds more than 3,000 rules. Reading a few of them next to the specification is a good way to learn, as long as the rule you ship is one you have tested against your own logs.
             MD,
-        'image' => 'images/blog/tutorial.svg',
         'published_at' => '2026-11-02',
         'sources' => [
             ['title' => 'SigmaHQ, "Sigma Rules Specification" (public domain)', 'url' => 'https://github.com/SigmaHQ/sigma-specification/blob/main/specification/sigma-rules-specification.md'],

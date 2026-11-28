@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 use RuntimeException;
 
 /**
- * The real projects and articles, read from the PHP arrays the pages use today.
+ * The real projects and articles, read from the PHP arrays in database/seeders/data.
  */
 class ContentSeeder extends Seeder
 {
@@ -30,8 +30,8 @@ class ContentSeeder extends Seeder
         Storage::disk('public')->deleteDirectory('portfolios');
         Storage::disk('public')->deleteDirectory('blogs');
 
-        $projects = include base_path('database/dummyportfolios.php');
-        $articles = include base_path('database/dummyblogs.php');
+        $projects = include database_path('seeders/data/portfolios.php');
+        $articles = include database_path('seeders/data/blogs.php');
 
         // name => id
         $technologies = collect($projects)
@@ -45,8 +45,8 @@ class ContentSeeder extends Seeder
             $portfolio->technologies()->attach($technologies->only($project['technologies'])->values());
 
             // Copy the image into public storage, where uploaded images will also live.
-            $path = 'portfolios/'.$portfolio->id.'/'.basename($project['image']);
-            Storage::disk('public')->put($path, file_get_contents(public_path($project['image'])));
+            $path = 'portfolios/'.$portfolio->id.'/'.$project['image'];
+            Storage::disk('public')->put($path, file_get_contents(database_path('seeders/images/'.$project['image'])));
             $portfolio->update(['image' => $path]);
         }
 
