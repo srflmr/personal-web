@@ -2,47 +2,47 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Str;
+use App\Models\Blog;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class BlogController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $blogs = include base_path('database/dummyblogs.php');
+        $filters = $this->listFilters($request);
+
+        $blogs = Blog::with('category')
+            ->withCount(['comments' => fn (Builder $query) => $query->approved()])
+            ->search($filters['search'])
+            ->sorted($filters['sort'])
+            ->paginate(9)
+            ->withQueryString();
 
         return view('blog.index', [
             'blogs' => $blogs,
+            'filters' => $filters,
         ]);
     }
 
     public function show(string $slug): View
     {
-        $blogs = include base_path('database/dummyblogs.php');
+        $blog = Blog::with(['category', 'sources'])->where('slug', $slug)->firstOrFail();
 
-        $blog = array_values(array_filter($blogs, fn ($item) => $item['slug'] === $slug))[0] ?? null;
+        // Only approved comments are public, oldest first so a conversation reads in order.
+        $comments = $blog->comments()->approved()->oldest()->oldest('id')->get();
 
-        abort_if($blog === null, 404);
-
-        // Raw HTML is stripped and unsafe links are dropped because the view
-        // prints this value unescaped.
-        $contentHtml = Str::markdown($blog['content'], [
-            'html_input' => 'strip',
-            'allow_unsafe_links' => false,
-        ]);
-
-        $readingMinutes = max(1, (int) ceil(str_word_count(strip_tags($contentHtml)) / 200));
-
-        $otherBlogs = array_slice(
-            array_values(array_filter($blogs, fn ($item) => $item['slug'] !== $slug)),
-            0,
-            2
-        );
+        $otherBlogs = Blog::with('category')
+            ->withCount(['comments' => fn (Builder $query) => $query->approved()])
+            ->whereKeyNot($blog->id)
+            ->sorted('latest')
+            ->take(2)
+            ->get();
 
         return view('blog.show', [
             'blog' => $blog,
-            'contentHtml' => $contentHtml,
-            'readingMinutes' => $readingMinutes,
+            'comments' => $comments,
             'otherBlogs' => $otherBlogs,
         ]);
     }

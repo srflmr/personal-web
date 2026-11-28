@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -38,5 +41,53 @@ class Portfolio extends Model
         // The pivot table name is given explicitly because it does not follow
         // Laravel's default name (portfolio_technology).
         return $this->belongsToMany(Technology::class, 'portfolio_technologies')->withTimestamps();
+    }
+
+    /**
+     * The uploaded image, or a placeholder when the project has none.
+     */
+    protected function imageUrl(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => $this->image
+                ? asset('storage/'.$this->image)
+                : asset('images/placeholders/portfolio.svg'),
+        );
+    }
+
+    /**
+     * Projects whose title, description, or technology contains the search term.
+     */
+    #[Scope]
+    protected function search(Builder $query, string $term): void
+    {
+        if ($term === '') {
+            return;
+        }
+
+        // % and _ are LIKE wildcards; escape them so they match only themselves.
+        $pattern = '%'.addcslashes($term, '\\%_').'%';
+
+        // Grouped, so the OR conditions never bypass other conditions on the query.
+        $query->where(function (Builder $query) use ($pattern) {
+            $query->where('title', 'like', $pattern)
+                ->orWhere('description', 'like', $pattern)
+                ->orWhereHas('technologies', fn (Builder $query) => $query->where('name', 'like', $pattern));
+        });
+    }
+
+    /**
+     * Sort by one of the fixed options. Unknown values fall back to newest first,
+     * and id is the tie-breaker so the order is stable across pages.
+     */
+    #[Scope]
+    protected function sorted(Builder $query, string $sort): void
+    {
+        match ($sort) {
+            'oldest' => $query->orderBy('published_at')->orderBy('id'),
+            'title_asc' => $query->orderBy('title')->orderBy('id'),
+            'title_desc' => $query->orderByDesc('title')->orderByDesc('id'),
+            default => $query->orderByDesc('published_at')->orderByDesc('id'),
+        };
     }
 }

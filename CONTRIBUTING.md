@@ -7,7 +7,7 @@ This document describes how the project is built, reviewed, and released. It app
 - PHP 8.3 or newer, Laravel 13, Blade
 - Bootstrap 5.3.9 and Bootstrap Icons 1.13.2, loaded from jsDelivr with Subresource Integrity
 - Plain CSS in `public/css` and plain JavaScript in `public/js` (no build step)
-- Content in v1 comes from PHP arrays in `database/` and `config/site.php`
+- Projects and articles are stored in MySQL (see README); profile and navigation come from `config/site.php`
 
 ## Branches
 
@@ -49,11 +49,11 @@ Examples: `feat(blog): add article detail page`, `fix(layout): keep navbar links
 ### Routes and controllers
 
 - Every route has a name. Collections use `.index`, single items use `.show` (`blog.index`, `blog.show`).
-- Route parameters for slugs are constrained: `->where('slug', '[a-z0-9-]+')`.
+- Route parameters for slugs are constrained: `->where('slug', '[a-z0-9-]{1,170}')`.
 - Controllers live in `App\Http\Controllers`, are created with `php artisan make:controller`, and declare return types (`: View`).
 - Controllers prepare data; views only display it. No business logic in Blade.
-- Content files in `database/` return arrays and are loaded with `include base_path('database/<file>.php')`.
-- A missing item returns 404: find it with a strict comparison, then `abort_if($item === null, 404)`.
+- Content is read through Eloquent models; search and sort logic lives in model scopes.
+- A missing item returns 404: find it with `where('slug', ...)->firstOrFail()`.
 
 ### Blade
 

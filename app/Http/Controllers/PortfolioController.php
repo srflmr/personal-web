@@ -2,31 +2,36 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Portfolio;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class PortfolioController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
-        $projects = include base_path('database/dummyportfolios.php');
+        $filters = $this->listFilters($request);
+
+        $projects = Portfolio::with('technologies')
+            ->search($filters['search'])
+            ->sorted($filters['sort'])
+            ->paginate(8)
+            ->withQueryString();
 
         return view('portfolio.index', [
             'projects' => $projects,
+            'filters' => $filters,
         ]);
     }
 
     public function show(string $slug): View
     {
-        $projects = include base_path('database/dummyportfolios.php');
-
-        $project = array_values(array_filter($projects, fn ($item) => $item['slug'] === $slug))[0] ?? null;
-
-        abort_if($project === null, 404);
+        $project = Portfolio::with('technologies')->where('slug', $slug)->firstOrFail();
 
         return view('portfolio.show', [
             'project' => $project,
-            // Paragraphs are separated by a blank line in the data file.
-            'bodyParagraphs' => preg_split('/\R{2,}/', trim($project['body'])),
+            // Paragraphs are separated by a blank line.
+            'bodyParagraphs' => preg_split('/\R{2,}/', trim($project->body)),
         ]);
     }
 }

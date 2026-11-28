@@ -1,6 +1,6 @@
 @extends('layout.default')
 
-@section('title', $project['title'] . ' | ' . config('site.name'))
+@section('title', $project->title . ' | ' . config('site.name'))
 
 @section('content')
     <section class="tile tile-dark d-flex flex-column gap-3">
@@ -8,19 +8,19 @@
             <ol class="breadcrumb meta mb-0">
                 <li class="breadcrumb-item"><a href="{{ route('home') }}">Home</a></li>
                 <li class="breadcrumb-item"><a href="{{ route('portfolio.index') }}">Portfolio</a></li>
-                <li class="breadcrumb-item active text-body" aria-current="page">{{ $project['title'] }}</li>
+                <li class="breadcrumb-item active text-body" aria-current="page">{{ $project->title }}</li>
             </ol>
         </nav>
 
-        <h1 class="page-title mb-0">{{ $project['title'] }}</h1>
-        <p class="lead-text mb-0">{{ $project['description'] }}</p>
+        <h1 class="page-title mb-0">{{ $project->title }}</h1>
+        <p class="lead-text mb-0">{{ $project->description }}</p>
     </section>
 
     <div class="row g-tiles align-items-start">
         <article class="col-lg-8">
             <div class="tile">
                 {{-- Decorative illustration, so the alt text is empty. --}}
-                <img class="tile-image mb-4" src="{{ asset($project['image']) }}" alt="" width="640" height="360">
+                <img class="tile-image mb-4" src="{{ $project->image_url }}" alt="" width="640" height="360">
 
                 <x-section-heading title="Overview" />
 
@@ -37,15 +37,15 @@
                 <x-section-heading title="Details" />
 
                 <dl class="mb-0">
-                    @isset($project['context'])
+                    @if ($project->context)
                         <div class="d-flex justify-content-between gap-3 py-2 border-top">
                             <dt class="fw-normal text-body-secondary">Context</dt>
-                            <dd class="fw-medium mb-0">{{ $project['context'] }}</dd>
+                            <dd class="fw-medium mb-0">{{ $project->context }}</dd>
                         </div>
-                    @endisset
+                    @endif
                     <div class="d-flex justify-content-between gap-3 py-2 border-top">
                         <dt class="fw-normal text-body-secondary">Published</dt>
-                        <dd class="meta text-body mb-0"><time datetime="{{ $project['published_at'] }}">{{ date('j M Y', strtotime($project['published_at'])) }}</time></dd>
+                        <dd class="meta text-body mb-0"><time datetime="{{ $project->published_at->toDateString() }}">{{ $project->published_at->format('j M Y') }}</time></dd>
                     </div>
                 </dl>
             </section>
@@ -54,17 +54,17 @@
                 <x-section-heading title="Technologies" />
 
                 <ul class="list-unstyled d-flex flex-wrap gap-2 mb-0">
-                    @foreach ($project['technologies'] as $technology)
-                        <li class="chip font-monospace">{{ $technology }}</li>
+                    @foreach ($project->technologies as $technology)
+                        <li class="chip font-monospace">{{ $technology->name }}</li>
                     @endforeach
                 </ul>
             </section>
 
             <div class="d-flex flex-wrap align-items-center gap-2">
-                @if ($project['demo_url'])
-                    <a class="btn btn-dark" href="{{ $project['demo_url'] }}" target="_blank" rel="noopener noreferrer">Live demo</a>
-                @elseif ($project['repository_url'])
-                    <a class="btn btn-dark" href="{{ $project['repository_url'] }}" target="_blank" rel="noopener noreferrer">Source code <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
+                @if ($project->demo_url)
+                    <a class="btn btn-dark" href="{{ $project->demo_url }}" target="_blank" rel="noopener noreferrer">Live demo</a>
+                @elseif ($project->repository_url)
+                    <a class="btn btn-dark" href="{{ $project->repository_url }}" target="_blank" rel="noopener noreferrer">Source code <i class="bi bi-arrow-up-right" aria-hidden="true"></i></a>
                 @else
                     <span class="chip">Private project</span>
                 @endif

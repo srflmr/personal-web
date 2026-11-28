@@ -11,10 +11,10 @@ Route::get('/contact', [HomeController::class, 'contact'])->name('contact');
 
 Route::group(['prefix' => 'portfolio', 'controller' => PortfolioController::class], function () {
     Route::get('/', 'index')->name('portfolio.index');
-    Route::get('/{slug}', 'show')->where('slug', '[a-z0-9-]+')->name('portfolio.show');
+    Route::get('/{slug}', 'show')->where('slug', '[a-z0-9-]{1,170}')->name('portfolio.show');
 });
 
 Route::group(['prefix' => 'blog', 'controller' => BlogController::class], function () {
     Route::get('/', 'index')->name('blog.index');
-    Route::get('/{slug}', 'show')->where('slug', '[a-z0-9-]+')->name('blog.show');
+    Route::get('/{slug}', 'show')->where('slug', '[a-z0-9-]{1,170}')->name('blog.show');
 });
