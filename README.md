@@ -27,7 +27,7 @@ Personal website of Isrofil Amar, a cyber threat detection engineer, built with 
 | Framework | Laravel 13 with Blade templates |
 | CSS framework | Bootstrap 5.3.9 and Bootstrap Icons 1.13.2, loaded from jsDelivr with Subresource Integrity |
 | Fonts | Geist Sans and Geist Mono, self-hosted in `public/fonts` |
-| Styles and scripts | Plain CSS in `public/css/style.css` and plain JavaScript in `public/js/`, no build step. |
+| Styles and scripts | Plain CSS in `public/css/style.css` and plain JavaScript in `public/js/`, no build step; code blocks in articles are coloured by highlight.js 11.12.0 from jsDelivr with Subresource Integrity |
 | Content | Projects, articles, sources, and comments in MySQL; profile and navigation in `config/site.php` |
 | Database | MySQL 9.7, run locally with Docker Compose (`compose.yaml`) |
 | Tests and style | PHPUnit, Laravel Pint |
@@ -90,11 +90,12 @@ database/seeders/images/       project images, copied to public storage by Conte
 docs/screenshots/              images used in this README
 public/css/style.css           design tokens, tile layout, light and dark themes
 public/js/theme.js             light, dark, and auto theme switcher
+public/js/code-highlight.js    colours code blocks on the article page
 public/fonts/                  Geist Sans and Geist Mono (woff2) and their license
 public/images/                 profile photo, certification badges, illustrations
 resources/views/layout/        default.blade.php, the shared page layout
 resources/views/components/    navbar, footer, section-heading, portfolio-card, blog-card, filter-form, empty-results
-resources/views/               home, about, contact, portfolio/, blog/, errors/404
+resources/views/               home, about, contact, portfolio/, blog/, errors/ (403, 404, 419, 429)
 routes/web.php                 seven named GET routes
 ```
 
@@ -149,7 +150,7 @@ flowchart LR
 
 - **Security headers** (`app/Http/Middleware/SecurityHeaders.php`, registered globally in `bootstrap/app.php`): `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, and `Cross-Origin-Opener-Policy: same-origin`. The `X-Powered-By` header is removed.
 - **Content Security Policy without `unsafe-inline`**: scripts, styles, and fonts load only from the site itself and jsDelivr. The views contain no inline scripts, inline styles, or `style` attributes, and the theme switcher is the external file `public/js/theme.js`, which sets the theme before the first paint.
-- **Output escaping**: all output uses `{{ }}`. The one exception is the article body, which is produced by `Blog::renderMarkdown()` with `html_input => 'strip'`, and `allow_unsafe_links => false`.
+- **Output escaping**: all output uses `{{ }}`. The one exception is the article body, which is produced by `Blog::renderMarkdown()` with `html_input => 'strip'`, `allow_unsafe_links => false`, and limits on nesting depth and delimiters.
 - **Input constraints**: slug parameters only accept `[a-z0-9-]{1,170}`, and unknown slugs return 404.
 - **Third-party assets** are pinned to exact versions and loaded with `integrity` hashes. Fonts are self-hosted.
 - **External links** that open in a new tab use `rel="noopener noreferrer"`.

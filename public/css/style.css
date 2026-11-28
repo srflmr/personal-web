@@ -660,7 +660,7 @@ h3,
     --bs-btn-hover-color: var(--site-dark-ink);
 }
 
-/* Lists from the database: filter form, pagination, comments, and empty results. */
+/* Lists from the database: filter form, pagination, comments, empty results, and code colours. */
 
 /* Form controls: same radius family as buttons and tiles, cyan focus ring like the rest of the site. */
 .form-control,
@@ -789,4 +789,52 @@ h3,
 .empty-state .bi {
     font-size: 2rem;
     color: var(--bs-primary);
+}
+
+/* Code highlighting (highlight.js adds the hljs-* classes; no theme file is loaded).
+   The code frame is dark in both themes, so one palette works for light and dark.
+   Every colour has at least 6.7:1 contrast on the frame. */
+.article-body pre code {
+    --code-keyword: #67e8f9;
+    --code-string: #86efac;
+    --code-number: #fcd34d;
+    --code-comment: #94a3b8;
+    --code-title: #f8fafc;
+}
+
+.article-body .hljs-keyword,
+.article-body .hljs-attr,
+.article-body .hljs-built_in,
+.article-body .hljs-selector-tag,
+.article-body .hljs-name {
+    color: var(--code-keyword);
+}
+
+.article-body .hljs-string,
+.article-body .hljs-regexp,
+.article-body .hljs-symbol,
+.article-body .hljs-addition {
+    color: var(--code-string);
+}
+
+.article-body .hljs-number,
+.article-body .hljs-literal,
+.article-body .hljs-variable,
+.article-body .hljs-template-variable,
+.article-body .hljs-meta {
+    color: var(--code-number);
+}
+
+.article-body .hljs-comment,
+.article-body .hljs-quote,
+.article-body .hljs-deletion {
+    color: var(--code-comment);
+    font-style: italic;
+}
+
+.article-body .hljs-title,
+.article-body .hljs-section,
+.article-body .hljs-type {
+    color: var(--code-title);
+    font-weight: 600;
 }

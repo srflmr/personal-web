@@ -52,14 +52,19 @@ class Blog extends Model
     }
 
     /**
-     * Turn article Markdown into HTML. Raw HTML is removed and unsafe links
-     * (javascript:, data:) are dropped, because the view prints the result unescaped.
+     * Turn article Markdown into HTML. Used by the article page and, later, the editor
+     * preview, so both always use the same options:
+     * - raw HTML is removed and unsafe links (javascript:, data:) are dropped;
+     * - nesting and delimiter limits stop very large inputs from slowing the server
+     *   (CommonMark has no limit by default).
      */
     public static function renderMarkdown(string $markdown): string
     {
         return Str::markdown($markdown, [
             'html_input' => 'strip',
             'allow_unsafe_links' => false,
+            'max_nesting_level' => 20,
+            'max_delimiters_per_line' => 1000,
         ]);
     }
 
