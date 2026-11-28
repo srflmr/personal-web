@@ -27,8 +27,8 @@ Personal website of Isrofil Amar, a cyber threat detection engineer, built with 
 | Framework | Laravel 13 with Blade templates |
 | CSS framework | Bootstrap 5.3.9 and Bootstrap Icons 1.13.2, loaded from jsDelivr with Subresource Integrity |
 | Fonts | Geist Sans and Geist Mono, self-hosted in `public/fonts` |
-| Styles and scripts | Plain CSS in `public/css/style.css` and plain JavaScript in `public/js/theme.js`, no build step |
-| Content | PHP arrays in `database/` and `config/site.php` |
+| Styles and scripts | Plain CSS in `public/css/style.css` and plain JavaScript in `public/js/`, no build step; code blocks in articles are coloured by highlight.js 11.12.0 from jsDelivr with Subresource Integrity |
+| Content | Projects, articles, sources, and comments in MySQL; profile and navigation in `config/site.php` |
 | Database | MySQL 9.7, run locally with Docker Compose (`compose.yaml`) |
 | Tests and style | PHPUnit, Laravel Pint |
 
@@ -57,6 +57,7 @@ Set `DB_PASSWORD` and `DB_ROOT_PASSWORD` in `.env`, then start MySQL and create 
 ```bash
 docker compose up -d --wait    # starts MySQL 9.7 on 127.0.0.1:3306 and waits until it is ready
 php artisan migrate --seed     # creates the tables, then adds the real projects and articles plus demo data
+php artisan storage:link       # makes images in storage/app/public reachable at /storage
 php artisan serve
 ```
 
@@ -80,16 +81,21 @@ app/Http/Controllers/          HomeController, PortfolioController, BlogControll
 app/Http/Middleware/           SecurityHeaders (response security headers)
 bootstrap/app.php              registers SecurityHeaders for every response
 config/site.php                name, role, tagline, email, navigation, social links
-database/dummyportfolios.php   portfolio projects (PHP array, newest first)
-database/dummyblogs.php        blog articles (PHP array, Markdown bodies, newest first)
+app/Models/                    Portfolio, Technology, Blog, Category, BlogSource, BlogComment
+database/migrations/           tables for projects, articles, sources, and comments
+database/factories/            demo data for projects, articles, and comments
+database/seeders/              ContentSeeder (real content), DemoSeeder (demo data)
+database/seeders/data/         the real projects and articles, as PHP arrays read by ContentSeeder
+database/seeders/images/       project images, copied to public storage by ContentSeeder
 docs/screenshots/              images used in this README
 public/css/style.css           design tokens, tile layout, light and dark themes
 public/js/theme.js             light, dark, and auto theme switcher
+public/js/code-highlight.js    colours code blocks on the article page
 public/fonts/                  Geist Sans and Geist Mono (woff2) and their license
 public/images/                 profile photo, certification badges, illustrations
 resources/views/layout/        default.blade.php, the shared page layout
-resources/views/components/    navbar, footer, section-heading, portfolio-card, blog-card
-resources/views/               home, about, contact, portfolio/, blog/, errors/404
+resources/views/components/    navbar, footer, section-heading, portfolio-card, blog-card, filter-form, empty-results
+resources/views/               home, about, contact, portfolio/, blog/, errors/ (403, 404, 419, 429)
 routes/web.php                 seven named GET routes
 ```
 
@@ -97,11 +103,11 @@ routes/web.php                 seven named GET routes
 
 | Feature | Where it is used |
 | --- | --- |
-| Routing | `routes/web.php`: named routes, `Route::group` with `prefix` and `controller` for Portfolio and Blog, slug parameters constrained with `->where('slug', '[a-z0-9-]+')` |
-| Controllers | `app/Http/Controllers/HomeController.php`, `PortfolioController.php`, `BlogController.php`: load the content arrays, find items by slug, return 404 for unknown slugs, and pass data to the views |
+| Routing | `routes/web.php`: named routes, `Route::group` with `prefix` and `controller` for Portfolio and Blog, slug parameters constrained with `->where('slug', '[a-z0-9-]{1,170}')` |
+| Controllers | `app/Http/Controllers/HomeController.php`, `PortfolioController.php`, `BlogController.php`: read content through the Eloquent models with search, sort, and pagination, find items by slug with `firstOrFail()` (404 when missing), and pass data to the views |
 | Views and Blade | `resources/views/`: `{{ }}` output, `@foreach`, `@forelse`, `@if` / `@elseif` / `@else`, `@isset`, `@unless`, `@empty`, `@class` |
 | Layout | `resources/views/layout/default.blade.php` with `@yield`; every page starts with `@extends('layout.default')` and fills `@section('title')` and `@section('content')` |
-| Components | Anonymous components in `resources/views/components/` with `@props`, used as `<x-navbar>`, `<x-footer>`, `<x-section-heading>`, `<x-portfolio-card>`, and `<x-blog-card>` |
+| Components | Anonymous components in `resources/views/components/` with `@props`, used as `<x-navbar>`, `<x-footer>`, `<x-section-heading>`, `<x-portfolio-card>`, `<x-blog-card>`, `<x-filter-form>`, and `<x-empty-results>` |
 
 Output of `php artisan route:list --except-vendor`:
 
@@ -119,13 +125,13 @@ Output of `php artisan route:list --except-vendor`:
 
 ## Architecture
 
-The site follows Laravel's MVC structure. Version 1 has no models: content comes from PHP arrays, which keeps the site runnable without a database.
+The site follows Laravel's MVC structure. Projects and articles are stored in MySQL and read through Eloquent models.
 
 ```mermaid
 flowchart LR
     A[Browser request] --> B[routes/web.php]
     B --> C[Controller]
-    C --> D["database/*.php and config/site.php"]
+    C --> D["Eloquent models (MySQL) and config/site.php"]
     D --> C
     C --> E[Blade view]
     E --> F[Layout and components]
@@ -135,19 +141,17 @@ flowchart LR
 ```
 
 1. A route matches the URL and calls a controller method.
-2. The controller loads the content array with `include base_path('database/<file>.php')`, finds the item by slug with a strict comparison, and calls `abort_if($project === null, 404)` or `abort_if($blog === null, 404)` when it is missing.
-3. For articles, the controller renders the Markdown body with `Str::markdown()` and computes the reading time.
+2. The controller asks a model for the data. Lists use the model's `search` and `sorted` scopes and `paginate()`; a single item is found with `where('slug', ...)->firstOrFail()`, which returns 404 when it is missing.
+3. For articles, the model renders the Markdown body (`Blog::renderMarkdown()`) and computes the reading time.
 4. The view only displays the data it receives. It extends the shared layout and uses components for repeated parts.
 5. The `SecurityHeaders` middleware adds the security headers to every response, including 404 pages.
-
-Key names in the content arrays match the planned database columns, so moving content to MySQL changes the controllers but not the views or URLs.
 
 ## Security
 
 - **Security headers** (`app/Http/Middleware/SecurityHeaders.php`, registered globally in `bootstrap/app.php`): `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, and `Cross-Origin-Opener-Policy: same-origin`. The `X-Powered-By` header is removed.
 - **Content Security Policy without `unsafe-inline`**: scripts, styles, and fonts load only from the site itself and jsDelivr. The views contain no inline scripts, inline styles, or `style` attributes, and the theme switcher is the external file `public/js/theme.js`, which sets the theme before the first paint.
-- **Output escaping**: all output uses `{{ }}`. The one exception is the article body, which is produced by `Str::markdown()` with `html_input => 'strip'` and `allow_unsafe_links => false`.
-- **Input constraints**: slug parameters only accept `[a-z0-9-]+`, and unknown slugs return 404.
+- **Output escaping**: all output uses `{{ }}`. The one exception is the article body, which is produced by `Blog::renderMarkdown()` with `html_input => 'strip'`, `allow_unsafe_links => false`, and limits on nesting depth and delimiters.
+- **Input constraints**: slug parameters only accept `[a-z0-9-]{1,170}`, and unknown slugs return 404.
 - **Third-party assets** are pinned to exact versions and loaded with `integrity` hashes. Fonts are self-hosted.
 - **External links** that open in a new tab use `rel="noopener noreferrer"`.
 - **Secrets**: `.env` is not committed, and `.env.example` contains no secrets.
