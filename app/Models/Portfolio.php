@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 #[Fillable([
     'title',
@@ -25,6 +26,23 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Portfolio extends Model
 {
     use HasFactory, SoftDeletes;
+
+    /**
+     * A URL slug made from the title once, when the project is added (it never changes afterwards).
+     * Only a-z, 0-9, and hyphens; at most 170 characters, including a "-2", "-3" suffix when the
+     * slug is taken. Projects in the trash count as taken, so a restored project keeps its URL.
+     */
+    public static function uniqueSlug(string $title): string
+    {
+        $base = Str::slug($title) ?: 'item';
+        $slug = rtrim(substr($base, 0, 170), '-');
+
+        for ($number = 2; static::withTrashed()->where('slug', $slug)->exists(); $number++) {
+            $slug = rtrim(substr($base, 0, 170 - strlen("-{$number}")), '-')."-{$number}";
+        }
+
+        return $slug;
+    }
 
     /**
      * @return array<string, string>

@@ -36,4 +36,33 @@ abstract class Controller
 
         return ['search' => $search, 'sort' => $sort];
     }
+
+    /**
+     * Clean form text before validation. Laravel already trims every field and turns empty
+     * strings into null. Here, invalid UTF-8 is repaired in all listed fields; single-line
+     * fields get one space between words (line breaks included); multi-line fields get "\n"
+     * line endings. Values that are not strings are left for the validation rules to reject.
+     *
+     * @param  list<string>  $singleLine
+     * @param  list<string>  $multiLine
+     */
+    protected function normalizeText(Request $request, array $singleLine, array $multiLine = []): void
+    {
+        $clean = [];
+
+        foreach ($singleLine as $field) {
+            if (is_string($value = $request->input($field))) {
+                $value = trim(preg_replace('/\s+/u', ' ', mb_scrub($value)));
+                $clean[$field] = $value === '' ? null : $value;
+            }
+        }
+
+        foreach ($multiLine as $field) {
+            if (is_string($value = $request->input($field))) {
+                $clean[$field] = preg_replace('/\r\n?/', "\n", mb_scrub($value));
+            }
+        }
+
+        $request->merge($clean);
+    }
 }

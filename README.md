@@ -37,6 +37,8 @@ Personal website of Isrofil Amar, a cyber threat detection engineer, built with 
 ### Requirements
 
 - PHP 8.3 or newer with the `pdo_mysql` extension (the dependency lock file targets PHP 8.3)
+- The `gd` extension with WebP support, used to re-encode uploaded images: `php -r 'var_dump(gd_info()["WebP Support"]);'` must print `bool(true)`
+- `upload_max_filesize` of at least `6M` in the `php.ini` that `php --ini` shows (the PHP default is `2M`; admin images can be up to 5 MB)
 - Composer
 - Docker with Docker Compose, or an existing MySQL server
 
@@ -81,7 +83,9 @@ php artisan test
 ## Project structure
 
 ```text
-app/Http/Controllers/          HomeController, PortfolioController, BlogController
+app/Http/Controllers/          HomeController, PortfolioController, BlogController, AuthController (sign-in)
+app/Http/Controllers/Manage/   admin controllers: PortfolioController (projects)
+app/Support/ImageStore.php     re-encodes uploaded images as WebP without metadata
 app/Http/Middleware/           SecurityHeaders (response security headers)
 bootstrap/app.php              registers SecurityHeaders for every response
 config/site.php                name, role, tagline, email, navigation (site and admin), social links
@@ -101,7 +105,8 @@ public/fonts/                  Geist Sans and Geist Mono (woff2) and their licen
 public/images/                 profile photo, certification badges, illustrations
 resources/views/layout/        default.blade.php (public site) and admin.blade.php (sign-in and admin pages)
 resources/views/components/    navbar, footer, section-heading, portfolio-card, blog-card, filter-form, empty-results,
-                               flash, form/input, admin/sidebar, admin/topbar, admin/toolbar
+                               flash, form/input, form/textarea, admin/sidebar, admin/topbar, admin/toolbar,
+                               admin/error-summary
 resources/views/               home, about, contact, portfolio/, blog/, auth/login, manage/, errors/ (403, 404, 419, 429)
 routes/web.php                 named routes for the site, sign-in, and the admin pages
 ```
@@ -114,7 +119,7 @@ routes/web.php                 named routes for the site, sign-in, and the admin
 | Controllers | `app/Http/Controllers/HomeController.php`, `PortfolioController.php`, `BlogController.php`: read content through the Eloquent models with search, sort, and pagination, find items by slug with `firstOrFail()` (404 when missing), and pass data to the views |
 | Views and Blade | `resources/views/`: `{{ }}` output, `@foreach`, `@forelse`, `@if` / `@elseif` / `@else`, `@isset`, `@unless`, `@empty`, `@class` |
 | Layout | `resources/views/layout/default.blade.php` (public) and `layout/admin.blade.php` (sign-in and admin) with `@yield`; every page starts with `@extends(...)` and fills `@section('title')` and `@section('content')` |
-| Components | Anonymous components in `resources/views/components/` with `@props`, used as `<x-navbar>`, `<x-footer>`, `<x-section-heading>`, `<x-portfolio-card>`, `<x-blog-card>`, `<x-filter-form>`, `<x-empty-results>`, `<x-flash>`, `<x-form.input>`, and `<x-admin.sidebar>` / `<x-admin.topbar>` / `<x-admin.toolbar>` |
+| Components | Anonymous components in `resources/views/components/` with `@props`, used as `<x-navbar>`, `<x-footer>`, `<x-section-heading>`, `<x-portfolio-card>`, `<x-blog-card>`, `<x-filter-form>`, `<x-empty-results>`, `<x-flash>`, `<x-form.input>`, `<x-form.textarea>`, and `<x-admin.sidebar>` / `<x-admin.topbar>` / `<x-admin.toolbar>` / `<x-admin.error-summary>` |
 
 Output of `php artisan route:list --except-vendor`:
 
@@ -129,10 +134,14 @@ Output of `php artisan route:list --except-vendor`:
  POST logout .. logout › AuthController@logout
  ANY manage .. manage.index › Illuminate\Routing › RedirectController
  GET|HEAD manage/portfolios .. manage.portfolios.index › Manage\PortfolioController@index
+ POST manage/portfolios .. manage.portfolios.store › Manage\PortfolioController@store
+ GET|HEAD manage/portfolios/create .. manage.portfolios.create › Manage\PortfolioController@create
+ PUT manage/portfolios/{id} .. manage.portfolios.update › Manage\PortfolioController@update
+ GET|HEAD manage/portfolios/{id}/edit .. manage.portfolios.edit › Manage\PortfolioController@edit
  GET|HEAD portfolio .. portfolio.index › PortfolioController@index
  GET|HEAD portfolio/{slug} .. portfolio.show › PortfolioController@show
 
- Showing [12] routes
+ Showing [16] routes
 ```
 
 ## Architecture
@@ -167,6 +176,8 @@ flowchart LR
 - **Admin sign-in** (`AuthController`): Laravel's `Auth::attempt()`, one error message for every failure, a new session id after sign-in, and no "remember me". Attempts are limited to 5 per minute for one email from one address and 20 per minute from one address. Failed attempts are logged without the password.
 - **Admin password**: 16 to 128 characters, checked against known data breaches when the account is created, and hashed with Argon2id.
 - **Authorization**: the `/manage` pages need a signed-in user whose `is_admin` flag is set (Gate `manage-content`); other users get 403. `is_admin` is not mass assignable. Open sessions are signed out when the admin password changes (`auth.session`).
+- **Admin forms**: every field has a type and a maximum length, and only validated values are saved. Text is normalized first (invalid UTF-8 repaired, line endings unified, extra spaces removed from single-line fields), control characters are rejected, links must use `http` or `https`, and dates cannot be in the future. Slugs are made by the server from the title and never read from the form.
+- **Image uploads** (`App\Support\ImageStore`): JPG, PNG, or WebP only (detected from the file contents; SVG is rejected), up to 5 MB and 6000 × 6000 px. Every image is decoded and saved again as a new WebP file with a random name, at most 2400 px on the longest side, so photo metadata such as GPS location and anything hidden in the original file are dropped. The project and its image are saved in one database transaction; the previous image is deleted only after the save succeeds.
 - **Admin pages** are sent with `Cache-Control: no-store, private` and a `noindex, nofollow` robots tag, and the session data is encrypted (`SESSION_ENCRYPT=true`).
 - **Third-party assets** are pinned to exact versions and loaded with `integrity` hashes. Fonts are self-hosted.
 - **External links** that open in a new tab use `rel="noopener noreferrer"`.

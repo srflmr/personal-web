@@ -3,7 +3,9 @@
 @section('title', 'Projects')
 
 @section('content')
-    <x-admin.topbar section="Portfolio" title="Projects" />
+    <x-admin.topbar section="Portfolio" title="Projects">
+        <a class="btn btn-dark" href="{{ route('manage.portfolios.create') }}"><i class="bi bi-plus-lg me-1" aria-hidden="true"></i>New project</a>
+    </x-admin.topbar>
 
     <div class="admin-content">
         <x-flash />
@@ -68,7 +70,15 @@
                                     <td class="cell-extra"><time class="num" datetime="{{ $project->published_at->toDateString() }}">{{ $project->published_at->format('j M Y') }}</time></td>
                                     <td class="cell-actions text-end">
                                         @unless ($project->trashed())
-                                            <a class="btn btn-sm btn-outline-dark" href="{{ route('portfolio.show', $project->slug) }}" target="_blank" rel="noopener noreferrer">View<span class="visually-hidden"> {{ $project->title }} on the site (opens in new tab)</span></a>
+                                            <div class="row-actions">
+                                                <a class="btn btn-sm btn-outline-dark" href="{{ route('manage.portfolios.edit', $project->id) }}">Edit<span class="visually-hidden"> {{ $project->title }}</span></a>
+                                                <div class="dropdown">
+                                                    <button class="icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="More actions for {{ $project->title }}"><i class="bi bi-three-dots" aria-hidden="true"></i></button>
+                                                    <ul class="dropdown-menu dropdown-menu-end">
+                                                        <li><a class="dropdown-item" href="{{ route('portfolio.show', $project->slug) }}" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right me-2" aria-hidden="true"></i>View on site<span class="visually-hidden"> (opens in new tab)</span></a></li>
+                                                    </ul>
+                                                </div>
+                                            </div>
                                         @endunless
                                     </td>
                                 </tr>
