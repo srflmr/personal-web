@@ -1,4 +1,4 @@
-@props(['action', 'filters', 'tabs', 'status', 'id', 'placeholder'])
+@props(['action', 'filters', 'tabs', 'status', 'id', 'placeholder', 'sorts' => \App\Http\Controllers\Controller::SORT_OPTIONS])
 
 {{-- $tabs: value => ['label' => ..., 'count' => ..., 'url' => ...] --}}
 <nav class="nav nav-underline" aria-label="Status">
@@ -23,7 +23,7 @@
 
     <label class="visually-hidden" for="{{ $id }}-sort">Sort</label>
     <select class="form-select" id="{{ $id }}-sort" name="sort">
-        @foreach (\App\Http\Controllers\Controller::SORT_OPTIONS as $value => $label)
+        @foreach ($sorts as $value => $label)
             <option value="{{ $value }}" @selected($filters['sort'] === $value)>{{ $label }}</option>
         @endforeach
     </select>

@@ -50,7 +50,7 @@ Examples: `feat(blog): add article detail page`, `fix(layout): keep navbar links
 
 ### Routes and controllers
 
-- Every route has a name. Collections use `.index`, single items use `.show` (`blog.index`, `blog.show`). Admin routes use Laravel's resource names (`.create`, `.store`, `.edit`, `.update`, `.destroy`), plus `.restore` and `.force-destroy` for the trash.
+- Every route has a name. Collections use `.index`, single items use `.show` (`blog.index`, `blog.show`). Admin routes use Laravel's resource names (`.create`, `.store`, `.edit`, `.update`, `.destroy`), plus `.restore` and `.force-destroy` for the trash and `.approve` for comments.
 - Route parameters for slugs are constrained: `->where('slug', '[a-z0-9-]{1,170}')`. Admin `{id}` parameters use `->whereNumber('id')`.
 - Controllers live in `App\Http\Controllers`, are created with `php artisan make:controller`, and declare return types (`: View`).
 - Controllers prepare data; views only display it. No business logic in Blade.

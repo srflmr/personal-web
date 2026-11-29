@@ -1,5 +1,7 @@
 @props(['groups'])
 
+{{-- $counts comes from a view composer in AppServiceProvider. --}}
+
 {{-- Fixed sidebar from 992 px; Bootstrap offcanvas (opened with data-bs-* attributes) below. --}}
 <aside class="admin-sidebar offcanvas-lg offcanvas-start" tabindex="-1" id="admin-sidebar" aria-label="Admin navigation">
     <div class="offcanvas-header d-lg-none">
@@ -21,6 +23,9 @@
                         <li>
                             <a href="{{ route($item['route']) }}" @if (request()->routeIs(...$item['active'])) aria-current="page" @endif>
                                 <i class="bi bi-{{ $item['icon'] }}" aria-hidden="true"></i>{{ $item['label'] }}
+                                @if (($counts[$item['count'] ?? ''] ?? 0) > 0)
+                                    <span class="nav-count"><span class="visually-hidden">(</span>{{ $counts[$item['count']] }}<span class="visually-hidden"> waiting)</span></span>
+                                @endif
                             </a>
                         </li>
                     @endforeach

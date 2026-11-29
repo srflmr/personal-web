@@ -69,4 +69,12 @@ Route::group([
         Route::patch('/{id}/restore', 'restore')->whereNumber('id')->name('restore');
         Route::delete('/{id}/force', 'forceDestroy')->whereNumber('id')->name('force-destroy');
     });
+
+    Route::group(['prefix' => 'comments', 'as' => 'comments.', 'controller' => Manage\CommentController::class], function () {
+        Route::get('/', 'index')->name('index');
+        Route::patch('/{id}/approve', 'approve')->whereNumber('id')->name('approve');
+        Route::delete('/{id}', 'destroy')->whereNumber('id')->name('destroy');
+        Route::patch('/{id}/restore', 'restore')->whereNumber('id')->name('restore');
+        Route::delete('/{id}/force', 'forceDestroy')->whereNumber('id')->name('force-destroy');
+    });
 });
