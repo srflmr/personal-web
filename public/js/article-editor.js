@@ -66,8 +66,13 @@
                 return;
             }
 
-            // HTML from the server, where raw HTML and unsafe links are already removed.
-            preview.innerHTML = data.html;
+            // HTML from the server, where raw HTML and unsafe links are already removed. It goes into
+            // an .article-body element, so it has the same width and styles as the public article,
+            // while the preview box itself fills the editor area.
+            var article = document.createElement('div');
+            article.className = 'article-body';
+            article.innerHTML = data.html;
+            preview.replaceChildren(article);
             preview.renderedText = text;
 
             if (window.highlightCode) {
@@ -106,7 +111,7 @@
             { name: 'side-by-side', action: EasyMDE.toggleSideBySide, className: 'bi bi-layout-split', title: 'Side by side', noDisable: true },
             { name: 'fullscreen', action: EasyMDE.toggleFullScreen, className: 'bi bi-arrows-fullscreen', title: 'Full screen', noDisable: true },
         ],
-        previewClass: ['editor-preview', 'article-body'],
+        previewClass: ['editor-preview'],
         // EasyMDE calls this on every change while a preview is open. The last preview stays
         // visible until the server answers; side by side waits until typing has stopped for 1 second.
         previewRender: function (text, preview) {

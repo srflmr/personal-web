@@ -634,6 +634,8 @@
     border-color: var(--admin-border);
     color: var(--site-ink);
     background-color: var(--site-bg);
+    /* The full preview sits inside the code editor, which uses a monospace font; use the site font like the public page. */
+    font-family: var(--bs-body-font-family);
 }
 
 .admin .EasyMDEContainer .editor-statusbar {
