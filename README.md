@@ -1,6 +1,6 @@
 # personal-web
 
-Personal website of Isrofil Amar, a cyber threat detection engineer, built with Laravel 13, Blade, and Bootstrap 5.3.
+Personal website of Isrofil Amar, a cyber threat detection engineer, built with Laravel 13, Blade, and Bootstrap 5.3. Projects, articles, and comments are stored in MySQL and managed from a private admin area.
 
 ![Home page on a desktop screen](docs/screenshots/home.png)
 
@@ -8,16 +8,41 @@ Personal website of Isrofil Amar, a cyber threat detection engineer, built with 
 | --- | --- |
 | <img src="docs/screenshots/blog-detail.png" alt="Blog article page on a desktop screen" width="480"> | <img src="docs/screenshots/home-mobile.png" alt="Home page on a phone screen" width="240"> |
 
+| Comments under an article | Admin sign-in |
+| --- | --- |
+| <img src="docs/screenshots/blog-comments.png" alt="Approved comments and the comment form under an article" width="400"> | <img src="docs/screenshots/login.png" alt="Admin sign-in page" width="480"> |
+
+| Admin: projects | Admin: article form |
+| --- | --- |
+| <img src="docs/screenshots/admin-projects.png" alt="Admin list of projects with search, sort, and trash" width="480"> | <img src="docs/screenshots/admin-article-editor.png" alt="Admin article form with the Markdown editor" width="480"> |
+
+| Admin: comment moderation | |
+| --- | --- |
+| <img src="docs/screenshots/admin-comments.png" alt="Admin list of comments waiting for approval" width="480"> | |
+
+The screenshots were taken with the seeded data: the real projects and articles, plus demo projects, articles, and comments with placeholder text and made-up names.
+
 ## Features
+
+### Public site
 
 - **Home**: name, role, tagline, focus areas, featured projects, latest articles, and links to Portfolio, Blog, and About.
 - **About**: profile, background, skills, experience, education, and certifications.
-- **Portfolio**: four projects, each with an illustration, description, technologies, and a detail page.
-- **Blog**: five articles with category, date, excerpt, and a detail page with reading time, sources, and related articles. Article bodies are written in Markdown.
+- **Portfolio**: projects with search, sort, and pagination; each has an image, description, technologies, links, and a detail page.
+- **Blog**: articles with search, sort, and pagination; each has a detail page with reading time, sources, related articles, and comments. Article bodies are written in Markdown.
+- **Comments**: visitors can comment on an article with a name and a short text. Comments appear after the admin approves them.
 - **Contact**: email address and professional profiles.
 - **Theme**: light, dark, or auto (follows the operating system), chosen from the navigation bar and remembered in the browser.
 - **Custom 404 page** for unknown URLs and unknown slugs.
 - Responsive layout from phone to desktop, with a skip link and visible keyboard focus.
+
+### Admin area (`/manage`, sign-in required)
+
+- **Projects**: add, edit, and delete projects, with technologies, links, and an image upload.
+- **Articles**: write articles in a Markdown editor with a live preview, choose a category, add up to five sources, and upload a cover image.
+- **Trash**: deleted projects, articles, and comments go to a trash first. They can be restored, deleted permanently, or are deleted automatically after 30 days.
+- **Comments**: approve or delete comments, grouped as Pending, Approved, and Trash. The menu shows how many are waiting.
+- **Technologies and categories**: add, rename, and delete them. Items that are still in use cannot be deleted.
 
 ## Tech stack
 
@@ -30,21 +55,39 @@ Personal website of Isrofil Amar, a cyber threat detection engineer, built with 
 | Styles and scripts | Plain CSS in `public/css/style.css` and plain JavaScript in `public/js/`, no build step; code blocks in articles are coloured by highlight.js 11.12.0, and the admin article form uses the EasyMDE 2.21.0 Markdown editor, both from jsDelivr with Subresource Integrity |
 | Content | Projects, articles, sources, and comments in MySQL; profile and navigation in `config/site.php` |
 | Database | MySQL 9.7, run locally with Docker Compose (`compose.yaml`) |
-| Tests and style | PHPUnit, Laravel Pint |
+| Tests and style | Pest 4 on an in-memory SQLite database, Laravel Pint |
 
 ## Getting started
 
 ### Requirements
 
-- PHP 8.3 or newer with the `pdo_mysql` extension (the dependency lock file targets PHP 8.3)
-- The `gd` extension with WebP support, used to re-encode uploaded images: `php -r 'var_dump(gd_info()["WebP Support"]);'` must print `bool(true)`
-- `upload_max_filesize` of at least `6M` in the `php.ini` that `php --ini` shows (the PHP default is `2M`; admin images can be up to 5 MB)
+- PHP 8.3 or newer (the dependency lock file targets PHP 8.3) with these extensions:
+  - `pdo_mysql` for the database;
+  - `gd` with WebP support, used to re-encode uploaded images;
+  - `pdo_sqlite`, used only by the tests.
 - Composer
-- Docker with Docker Compose, or an existing MySQL server
+- MySQL: either Docker with Docker Compose (option A below) or a MySQL server you already have (option B)
 
 Node.js and npm are not needed.
 
-### Install and run
+### PHP settings (`php.ini`)
+
+Run `php --ini` to see which `php.ini` the command line uses; `php artisan serve` uses the same one. Check the settings with:
+
+```bash
+php -m | grep -E '^(gd|pdo_mysql|pdo_sqlite)$'               # prints all three names
+php -r 'var_dump(gd_info()["WebP Support"]);'                 # bool(true)
+php -r 'var_dump(defined("PASSWORD_ARGON2ID"));'               # bool(true), see HASH_DRIVER below
+php -i | grep -E '^(upload_max_filesize|post_max_size) '      # at least 6M and 8M
+```
+
+- `upload_max_filesize` must be at least `6M`, because admin images can be up to 5 MB. The PHP default is `2M`. Change the line in `php.ini` to `upload_max_filesize = 6M`.
+- `post_max_size` must be at least `8M` (the PHP default) so a form with an image fits in one request.
+- A missing extension is installed with the system's PHP packages (on Ubuntu, `php8.x-mysql`, `php8.x-gd`, and `php8.x-sqlite3`) or, on Windows, enabled with its `extension=` line in `php.ini`.
+
+Restart `php artisan serve` after changing `php.ini`.
+
+### Install
 
 ```bash
 git clone https://github.com/srflmr/personal-web.git
@@ -54,32 +97,66 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-In `.env`, set `DB_PASSWORD` and `DB_ROOT_PASSWORD`, and the admin account: `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` (16 to 128 characters, not found in known data breaches; there is no default). Then start MySQL and create the tables:
+Then prepare MySQL with option A or option B.
+
+#### Option A: MySQL with Docker
+
+In `.env`, choose your own `DB_PASSWORD` and `DB_ROOT_PASSWORD`. The database name and user are already set (`personal_web`). Then start MySQL:
 
 ```bash
 docker compose up -d --wait    # starts MySQL 9.7 on 127.0.0.1:3306 and waits until it is ready
+```
+
+The data is kept in a Docker volume, so it survives `docker compose down`. `docker compose down -v` deletes it.
+
+#### Option B: MySQL without Docker
+
+Use a MySQL server you already have (MySQL 8.0 or newer). Sign in as an administrator and create an empty database and a user for it, with a password you choose:
+
+```sql
+CREATE DATABASE personal_web CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'personal_web'@'localhost' IDENTIFIED BY 'choose-a-password';
+GRANT ALL PRIVILEGES ON personal_web.* TO 'personal_web'@'localhost';
+```
+
+In `.env`, set `DB_HOST`, `DB_PORT`, `DB_DATABASE`, `DB_USERNAME`, and `DB_PASSWORD` to match. `DB_ROOT_PASSWORD` is only read by `compose.yaml` and can stay empty.
+
+### Admin account
+
+The admin account is created from `.env`; there is no default password. Set:
+
+- `ADMIN_NAME` and `ADMIN_EMAIL`;
+- `ADMIN_PASSWORD`: 16 to 128 characters, not found in known data breaches. When the account is created, the seeder checks it with the Pwned Passwords service, which only receives the first five characters of the password's SHA-1 hash. If the service cannot be reached, the seeder says so and the check is skipped.
+
+Put a value with spaces or symbols in single quotes, for example `ADMIN_NAME='Jane Doe'`.
+
+### Create the tables and run the site
+
+```bash
 php artisan migrate --seed     # creates the tables, adds the real projects and articles plus demo data, and the admin account
 php artisan storage:link       # makes images in storage/app/public reachable at /storage
 php artisan serve
 ```
 
-To start over with a clean database, run `php artisan migrate:fresh --seed`. This deletes all data.
-
-To use an existing MySQL server instead of Docker, create an empty database and a user for it, set the `DB_*` values in `.env` to match, and skip the `docker compose` command.
-
 Open http://127.0.0.1:8000 in a browser. The admin pages are at http://127.0.0.1:8000/login; the site does not link to them.
 
-Projects, articles, and comments moved to the trash are deleted permanently, with their images, after 30 days by `php artisan model:prune`. Laravel's scheduler runs it once a day (`routes/console.php`) while `php artisan schedule:work` is running; on a server, add the cron entry for `php artisan schedule:run` from the Laravel documentation.
-
-To change the admin password, set a new `ADMIN_PASSWORD` in `.env` and run `php artisan db:seed --class=AdminSeeder`. Browsers that are still signed in are signed out.
-
-Passwords are hashed with Argon2id (`HASH_DRIVER=argon2id`). If `php -r "var_dump(defined('PASSWORD_ARGON2ID'));"` prints `false`, set `HASH_DRIVER=bcrypt` instead.
+- To start over with a clean database, run `php artisan migrate:fresh --seed`. This deletes all data in the database; uploaded images stay in `storage/app/public`.
+- To change the admin password, set a new `ADMIN_PASSWORD` in `.env` and run `php artisan db:seed --class=AdminSeeder`. Browsers that are still signed in are signed out.
+- Passwords are hashed with Argon2id (`HASH_DRIVER=argon2id`). If `PASSWORD_ARGON2ID` is not defined (see the checks above), set `HASH_DRIVER=bcrypt` instead.
+- Projects, articles, and comments moved to the trash are deleted permanently, with their images, after 30 days by `php artisan model:prune`. Laravel's scheduler runs it once a day (`routes/console.php`) while `php artisan schedule:work` is running; on a server, add the cron entry for `php artisan schedule:run` from the Laravel documentation.
 
 ### Run the checks
 
 ```bash
-php artisan test
-./vendor/bin/pint --test
+php artisan test               # Pest feature and unit tests
+./vendor/bin/pint --test       # code style
+```
+
+The tests run on an in-memory SQLite database (`phpunit.xml`), so they need neither MySQL nor the data in it, and they never change it. They cover sign-in and its rate limit, admin-only access, the project, article, technology, and category forms (validation, uploads, trash), the comment form (honeypot, rate limit, approval, escaping), and the Markdown renderer. To run one file or one test:
+
+```bash
+php artisan test --filter=CommentFeatureTest
+php artisan test --filter="a filled honeypot field is rejected"
 ```
 
 ## Project structure
@@ -101,6 +178,9 @@ database/seeders/              ContentSeeder (real content), DemoSeeder (demo da
 database/seeders/data/         the real projects and articles, as PHP arrays read by ContentSeeder
 database/seeders/images/       project images, copied to public storage by ContentSeeder
 docs/screenshots/              images used in this README
+tests/Pest.php                 test setup: Laravel test case and a fresh database for every test
+tests/Feature/                 feature tests (HTTP requests, validation, database)
+tests/Unit/                    unit tests (one method on its own)
 public/css/style.css           design tokens, tile layout, light and dark themes
 public/css/admin.css           admin layout, loaded only by layout.admin
 public/js/theme.js             light, dark, and auto theme switcher
@@ -234,7 +314,17 @@ The full conventions are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## AI assistance
 
-Claude Code was used to scaffold the project, implement each pull request, review changes, write documentation, and draft the blog articles from the sources cited in each article. The author reviewed and approved each article. The author also reviewed every change, ran it locally, and merged it through a pull request. The conventions given to the assistant are in [CONTRIBUTING.md](CONTRIBUTING.md) and [CLAUDE.md](CLAUDE.md).
+Claude, Anthropic's AI assistant, was used through the Claude app and Claude Code for these parts of the work:
+
+- **Brainstorming**: options for features, data design, page layout, and security controls, with their trade-offs.
+- **Research**: reading the Laravel, Bootstrap, and library documentation, and security guidance such as the OWASP cheat sheets, to check each decision against a source.
+- **Planning**: splitting each version into issues and pull requests, with the steps and checks for each one.
+- **Implementation**: writing the code, views, styles, tests, and documentation of each pull request.
+- **Testing and review**: running the test suite, HTTP and browser checks at several screen widths, and reviewing changes before they were proposed.
+- **Git operations**: creating issues, branches, commits, and pull requests, each only after the author approved the plan.
+- **Writing**: drafting the blog articles from the sources cited in each article.
+
+The author made the decisions, reviewed every change and article, tested the site in the browser, chose all passwords and kept them out of the assistant's reach, and merged each pull request. The conventions given to the assistant are in [CONTRIBUTING.md](CONTRIBUTING.md) and [CLAUDE.md](CLAUDE.md).
 
 ## Project context
 
