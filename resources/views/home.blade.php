@@ -59,20 +59,20 @@
             <div class="tile tile-sm h-100">
                 <x-section-heading title="Latest writing" />
 
-                @empty($latestBlogs)
+                @if ($latestBlogs->isEmpty())
                     <p class="text-body-secondary mb-0">No articles yet.</p>
                 @else
                     <ul class="list-unstyled mb-3">
                         @foreach ($latestBlogs as $blog)
                             <li class="d-flex flex-column flex-sm-row align-items-sm-baseline justify-content-between gap-1 gap-sm-4 py-3 border-top">
-                                <a class="tile-link fs-5 fw-semibold" href="{{ route('blog.show', $blog['slug']) }}">{{ $blog['title'] }}</a>
-                                <time class="meta flex-shrink-0" datetime="{{ $blog['published_at'] }}">{{ date('j M Y', strtotime($blog['published_at'])) }}</time>
+                                <a class="tile-link fs-5 fw-semibold" href="{{ route('blog.show', $blog->slug) }}">{{ $blog->title }}</a>
+                                <time class="meta flex-shrink-0" datetime="{{ $blog->published_at->toDateString() }}">{{ $blog->published_at->format('j M Y') }}</time>
                             </li>
                         @endforeach
                     </ul>
 
                     <a class="fw-semibold" href="{{ route('blog.index') }}">All articles <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
-                @endempty
+                @endif
             </div>
         </section>
 

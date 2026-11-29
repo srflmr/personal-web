@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <rect width="640" height="360" fill="#0f172a"/>
+  <g stroke="#1e293b" stroke-width="1">
+    <path d="M0 90h640M0 180h640M0 270h640M160 0v360M320 0v360M480 0v360"/>
+  </g>
+  <!-- Generic article mark, used when an article has no cover and its category has no illustration -->
+  <rect x="220" y="70" width="200" height="220" rx="16" fill="#1e293b" stroke="#0e7490" stroke-width="2"/>
+  <rect x="248" y="102" width="110" height="14" rx="7" fill="#22d3ee"/>
+  <g fill="#64748b">
+    <rect x="248" y="140" width="144" height="10" rx="5"/>
+    <rect x="248" y="166" width="128" height="10" rx="5"/>
+    <rect x="248" y="192" width="144" height="10" rx="5"/>
+    <rect x="248" y="218" width="96" height="10" rx="5"/>
+    <rect x="248" y="244" width="120" height="10" rx="5"/>
+  </g>
+</svg>

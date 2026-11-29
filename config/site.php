@@ -21,6 +21,23 @@ return [
         ['label' => 'Contact', 'route' => 'contact'],
     ],
 
+    // Admin sidebar, grouped by section. 'active' lists the route names that highlight the item.
+    // Each admin page adds its item here when it is added.
+    'admin_navigation' => [
+        'Portfolio' => [
+            ['label' => 'Projects', 'icon' => 'grid-1x2', 'route' => 'manage.portfolios.index', 'active' => ['manage.portfolios.index', 'manage.portfolios.edit']],
+            ['label' => 'New project', 'icon' => 'plus-square', 'route' => 'manage.portfolios.create', 'active' => ['manage.portfolios.create']],
+            ['label' => 'Technologies', 'icon' => 'cpu', 'route' => 'manage.technologies.index', 'active' => ['manage.technologies.index']],
+        ],
+        'Blog' => [
+            ['label' => 'Articles', 'icon' => 'journal-text', 'route' => 'manage.blogs.index', 'active' => ['manage.blogs.index', 'manage.blogs.edit']],
+            ['label' => 'Write article', 'icon' => 'pencil-square', 'route' => 'manage.blogs.create', 'active' => ['manage.blogs.create']],
+            ['label' => 'Categories', 'icon' => 'tags', 'route' => 'manage.categories.index', 'active' => ['manage.categories.index']],
+            // 'count' names a number the sidebar shows next to the item (see AppServiceProvider).
+            ['label' => 'Comments', 'icon' => 'chat-left-text', 'route' => 'manage.comments.index', 'active' => ['manage.comments.index'], 'count' => 'pending_comments'],
+        ],
+    ],
+
     // 'icon' is a Bootstrap Icons name without the "bi-" prefix.
     'social' => [
         [

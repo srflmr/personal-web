@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Blog;
+use App\Models\Portfolio;
 use Illuminate\Support\Arr;
 use Illuminate\View\View;
 
@@ -9,16 +11,12 @@ class HomeController extends Controller
 {
     public function index(): View
     {
-        $projects = include base_path('database/dummyportfolios.php');
-        $blogs = include base_path('database/dummyblogs.php');
-
-        // Both files are ordered newest first, so the first three are the latest.
         return view('home', [
             'profile' => $this->profile(),
             'focusAreas' => $this->focusAreas(),
             'education' => $this->education(),
-            'featuredProjects' => array_slice($projects, 0, 3),
-            'latestBlogs' => array_slice($blogs, 0, 3),
+            'featuredProjects' => Portfolio::with('technologies')->sorted('latest')->take(3)->get(),
+            'latestBlogs' => Blog::sorted('latest')->take(3)->get(),
         ]);
     }
 

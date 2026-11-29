@@ -15,6 +15,9 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Global rather than web-only, so 404 responses for unmatched URLs get the headers too.
         $middleware->append(SecurityHeaders::class);
+
+        // A signed-in admin who opens /login goes to the admin pages instead.
+        $middleware->redirectUsersTo(fn () => route('manage.portfolios.index'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

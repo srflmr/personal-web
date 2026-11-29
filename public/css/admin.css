@@ -1,0 +1,800 @@
+/* Admin panel. Loaded only by layout.admin, after style.css.
+   Same brand tokens as the public site (colours, Geist, icons, focus ring); denser layout and smaller radii,
+   because the admin is for scanning and editing data, not for reading.
+   Layout: fixed sidebar (offcanvas below 992px) + top bar + content, after Bootstrap's Dashboard example. */
+
+.admin {
+    --admin-radius: 0.625rem;
+    --admin-radius-sm: 0.5rem;
+    --admin-sidebar-width: 15.5rem;
+    --admin-content-width: 82rem;
+    /* Right padding of the top bar and the form actions. On wide screens the content stops at
+       --admin-content-width; the bars keep their full-width background, but their buttons line up with
+       the right edge of the content instead of the edge of the screen. */
+    --admin-edge: max(16px, 1.5rem, calc(100% - var(--admin-content-width) + max(16px, 1.5rem)));
+    --admin-panel: var(--site-surface);
+    --admin-border: var(--site-line);
+    font-size: 0.9375rem;
+    background-color: var(--site-bg);
+}
+
+/* Buttons: compact, slightly rounded rectangles instead of the public pills. */
+.admin .btn {
+    --bs-btn-padding-x: 0.875rem;
+    --bs-btn-padding-y: 0.4375rem;
+    --bs-btn-font-size: 0.875rem;
+    --bs-btn-font-weight: 600;
+    --bs-btn-border-radius: var(--admin-radius-sm);
+}
+
+.admin .btn-sm {
+    --bs-btn-padding-x: 0.625rem;
+    --bs-btn-padding-y: 0.25rem;
+    --bs-btn-font-size: 0.8125rem;
+}
+
+.admin .form-control,
+.admin .form-select {
+    --bs-border-radius: var(--admin-radius-sm);
+    min-height: 2.5rem;
+    font-size: 0.9375rem;
+}
+
+/* Shell */
+.admin-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.admin-sidebar {
+    --bs-offcanvas-width: var(--admin-sidebar-width);
+    --bs-offcanvas-bg: var(--site-dark);
+    --bs-offcanvas-color: var(--site-dark-muted);
+    color: var(--site-dark-muted);
+    background-color: var(--site-dark);
+}
+
+@media (min-width: 992px) {
+    /* Bootstrap makes .offcanvas-lg transparent from 992px with !important, so the sidebar colour needs it too. */
+    .admin .admin-sidebar {
+        background-color: var(--site-dark) !important;
+    }
+
+    .admin-sidebar {
+        position: sticky;
+        top: 0;
+        flex: none;
+        width: var(--admin-sidebar-width);
+        height: 100vh;
+        border-right: 1px solid var(--site-dark-line);
+    }
+}
+
+.admin-sidebar .offcanvas-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    padding: 1.25rem 0.875rem;
+}
+
+.admin-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0 0.5rem;
+    color: var(--site-dark-ink);
+    text-decoration: none;
+    font-weight: 600;
+}
+
+.admin-brand img {
+    width: 2rem;
+    height: 2rem;
+}
+
+.admin-brand small {
+    display: block;
+    font-family: var(--bs-font-monospace);
+    font-size: 0.6875rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--site-cyan-text);
+}
+
+.admin-nav-label {
+    margin: 0 0 0.375rem;
+    padding: 0 0.625rem;
+    font-family: var(--bs-font-monospace);
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--site-dark-subtle);
+}
+
+.admin-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.admin-nav a,
+.admin-nav button {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    min-height: 2.5rem;
+    padding: 0.375rem 0.625rem;
+    border: 0;
+    border-radius: var(--admin-radius-sm);
+    color: var(--site-dark-muted);
+    background: transparent;
+    font-size: 0.9375rem;
+    text-align: left;
+    text-decoration: none;
+}
+
+.admin-nav a:hover,
+.admin-nav button:hover {
+    color: var(--site-dark-ink);
+    background-color: rgba(148, 163, 184, 0.12);
+}
+
+.admin-nav a[aria-current="page"] {
+    color: var(--site-dark-ink);
+    background-color: rgba(34, 211, 238, 0.14);
+    box-shadow: inset 3px 0 0 var(--site-cyan);
+}
+
+.admin-nav .bi {
+    font-size: 1rem;
+}
+
+.admin-nav .nav-count {
+    margin-left: auto;
+    padding: 0 0.4375rem;
+    border-radius: 999px;
+    font-family: var(--bs-font-monospace);
+    font-size: 0.6875rem;
+    line-height: 1.25rem;
+    color: #04222b;
+    background-color: #fcd34d;
+}
+
+.admin-sidebar-footer {
+    margin-top: auto;
+    padding-top: 1rem;
+    border-top: 1px solid var(--site-dark-line);
+}
+
+.admin-user {
+    padding: 0 0.625rem 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--site-dark-subtle);
+    overflow-wrap: anywhere;
+}
+
+.admin-main {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.admin-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1020;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.875rem var(--admin-edge) 0.875rem max(16px, 1.5rem);
+    border-bottom: 1px solid var(--admin-border);
+    background-color: var(--site-bg);
+}
+
+.admin-topbar h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.admin-breadcrumb {
+    margin: 0;
+    font-family: var(--bs-font-monospace);
+    font-size: 0.75rem;
+    color: var(--site-muted);
+}
+
+.admin-breadcrumb a {
+    color: inherit;
+}
+
+.admin-topbar .admin-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-left: auto;
+}
+
+.admin-menu-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-sm);
+    color: var(--site-ink);
+    background: var(--admin-panel);
+}
+
+.admin-content {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    width: 100%;
+    max-width: var(--admin-content-width);
+    padding: 1.25rem max(16px, 1.5rem) 2.5rem;
+}
+
+/* A form fills the page height, so its action bar sits at the bottom of the screen even when the form is short. */
+.admin-main > form {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+}
+
+/* Panels: flat surfaces with a hairline border, no large tiles. */
+.panel {
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius);
+    background-color: var(--admin-panel);
+}
+
+.panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.875rem 1.125rem;
+    border-bottom: 1px solid var(--admin-border);
+}
+
+.panel-header h2 {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.panel-body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1.125rem;
+}
+
+/* Toolbar: status tabs, inline search, sort. */
+.admin .nav-underline {
+    --bs-nav-underline-link-active-color: var(--site-ink);
+    --bs-nav-underline-gap: 1.25rem;
+    padding: 0 1.125rem;
+    border-bottom: 1px solid var(--admin-border);
+}
+
+.admin .nav-underline .nav-link {
+    padding-block: 0.75rem;
+    color: var(--site-muted);
+    font-weight: 500;
+}
+
+.admin .nav-underline .nav-link.active {
+    border-bottom-color: var(--site-cyan);
+}
+
+.admin .nav-underline .count {
+    margin-left: 0.25rem;
+    font-family: var(--bs-font-monospace);
+    font-size: 0.75rem;
+    color: var(--site-muted);
+}
+
+.admin-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    padding: 0.875rem 1.125rem;
+}
+
+.admin-toolbar .search {
+    position: relative;
+    flex: 1 1 16rem;
+}
+
+.admin-toolbar .search .bi {
+    position: absolute;
+    top: 50%;
+    left: 0.75rem;
+    color: var(--site-muted);
+    transform: translateY(-50%);
+}
+
+.admin-toolbar .search input {
+    padding-left: 2.25rem;
+}
+
+.admin-toolbar select {
+    flex: 0 1 12rem;
+}
+
+/* Data table */
+.admin-table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--site-ink);
+    --bs-table-border-color: var(--admin-border);
+    --bs-table-hover-bg: rgba(34, 211, 238, 0.06);
+    --bs-table-hover-color: var(--site-ink);
+    margin: 0;
+    font-size: 0.875rem;
+    vertical-align: middle;
+}
+
+.admin-table thead th {
+    position: sticky;
+    top: 0;
+    padding-block: 0.625rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--site-muted);
+    white-space: nowrap;
+    background-color: var(--admin-panel);
+}
+
+.admin-table td,
+.admin-table th {
+    padding-inline: 1.125rem;
+}
+
+.admin-table td {
+    padding-block: 0.625rem;
+}
+
+.admin-table .title {
+    font-weight: 600;
+    color: var(--site-ink);
+    text-decoration: none;
+}
+
+.admin-table .title:hover {
+    color: var(--bs-link-hover-color);
+}
+
+.admin-table .sub {
+    font-size: 0.8125rem;
+    color: var(--site-muted);
+}
+
+.admin-table .num {
+    font-family: var(--bs-font-monospace);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--site-muted);
+}
+
+.admin-thumb {
+    width: 3.5rem;
+    height: 2rem;
+    object-fit: cover;
+    border-radius: 0.375rem;
+}
+
+/* Row actions: one visible action, the rest in a ⋯ menu. Red appears only inside the menu and the confirmation. */
+.row-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.row-actions .dropdown-menu {
+    --bs-dropdown-font-size: 0.875rem;
+    --bs-dropdown-bg: var(--admin-panel);
+    --bs-dropdown-border-color: var(--admin-border);
+    --bs-dropdown-link-color: var(--site-ink);
+    --bs-dropdown-link-hover-bg: var(--site-bg);
+    --bs-dropdown-border-radius: var(--admin-radius);
+}
+
+.row-actions form {
+    margin: 0;
+}
+
+.row-actions .dropdown-item.text-danger:hover {
+    color: #b91c1c;
+}
+
+.icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: var(--admin-radius-sm);
+    color: var(--site-muted);
+    background: transparent;
+}
+
+.icon-btn:hover {
+    color: var(--site-ink);
+    background-color: var(--site-bg);
+}
+
+/* On phones each row becomes a compact card, so nothing scrolls sideways. */
+@media (max-width: 767.98px) {
+    .admin-table thead {
+        display: none;
+    }
+
+    .admin-table,
+    .admin-table tbody,
+    .admin-table tr,
+    .admin-table td {
+        display: block;
+        width: 100%;
+    }
+
+    .admin-table tr {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 0.25rem 0.75rem;
+        align-items: center;
+        padding: 0.75rem 1.125rem;
+        border-bottom: 1px solid var(--admin-border);
+    }
+
+    .admin-table td {
+        padding: 0;
+        border: 0;
+    }
+
+    .admin-table td.cell-thumb {
+        grid-row: span 2;
+    }
+
+    .admin-table td.cell-actions {
+        grid-column: 3;
+        grid-row: 1 / span 2;
+    }
+
+    .admin-table td.cell-extra {
+        grid-column: 2;
+    }
+
+    .admin-table td.cell-hide-sm {
+        display: none;
+    }
+
+    /* Tables without a thumbnail (comments): the text cells use the first two columns. */
+    .admin-table tr:not(:has(> .cell-thumb)) > td:not(.cell-actions) {
+        grid-column: 1 / 3;
+    }
+}
+
+.panel-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem 1.125rem;
+    border-top: 1px solid var(--admin-border);
+}
+
+/* Laravel's pagination view puts the summary and the links in one nav; let it use the full footer width. */
+.panel-footer > nav {
+    flex: 1 1 auto;
+}
+
+.admin .pagination .page-link {
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    border-radius: var(--admin-radius-sm) !important;
+    font-size: 0.8125rem;
+}
+
+/* Status badges for comments: colour plus a dot and a word, never colour alone. */
+.status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.status::before {
+    content: "";
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 50%;
+    background-color: currentColor;
+}
+
+.status-pending {
+    color: #92400e;
+    background-color: #fef3c7;
+}
+
+.status-approved {
+    color: #155e75;
+    background-color: #cffafe;
+}
+
+[data-bs-theme="dark"] .status-pending {
+    color: #fcd34d;
+    background-color: rgba(245, 158, 11, 0.16);
+}
+
+[data-bs-theme="dark"] .status-approved {
+    color: #67e8f9;
+    background-color: rgba(34, 211, 238, 0.14);
+}
+
+/* Alerts in the admin use the flash colours with the admin radius. */
+.admin .flash {
+    border-radius: var(--admin-radius);
+    font-size: 0.875rem;
+}
+
+.error-summary ul {
+    margin: 0.25rem 0 0;
+    padding-left: 1.125rem;
+}
+
+.error-summary a {
+    color: inherit;
+    font-weight: 600;
+}
+
+/* Forms: sections in panels, actions stay reachable at the bottom of the screen. */
+.form-actions {
+    position: sticky;
+    margin-top: auto;
+    bottom: 0;
+    z-index: 1010;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 0.75rem var(--admin-edge) calc(0.75rem + env(safe-area-inset-bottom, 0px)) max(16px, 1.5rem);
+    border-top: 1px solid var(--admin-border);
+    background-color: var(--admin-panel);
+}
+
+.form-actions .hint {
+    margin-right: auto;
+    font-size: 0.8125rem;
+    color: var(--site-muted);
+}
+
+/* Technology checkboxes as selectable chips. The checkbox stays in the page for keyboard and screen readers. */
+.check-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.check-chips input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.check-chips label {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.25rem;
+    padding: 0.25rem 0.875rem;
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius-sm);
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.check-chips input:checked + label {
+    border-color: var(--bs-primary);
+    color: var(--site-accent-ink);
+    background-color: var(--site-accent-bg);
+}
+
+.check-chips input:focus-visible + label {
+    outline: 2px solid var(--site-cyan);
+    outline-offset: 2px;
+}
+
+/* Current image in the edit form. */
+.image-preview {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px dashed var(--admin-border);
+    border-radius: var(--admin-radius);
+}
+
+.image-preview img {
+    width: 10rem;
+    max-width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: var(--admin-radius-sm);
+}
+
+/* Sections that receive focus from an error summary link need no outline of their own. */
+[tabindex="-1"]:focus {
+    outline: none;
+}
+
+/* EasyMDE Markdown editor, styled with the admin tokens (works in light and dark). */
+.admin .EasyMDEContainer .editor-toolbar {
+    border-color: var(--admin-border);
+    border-radius: var(--admin-radius-sm) var(--admin-radius-sm) 0 0;
+    background-color: var(--site-bg);
+    opacity: 1;
+}
+
+.admin .EasyMDEContainer .editor-toolbar button {
+    color: var(--site-muted);
+}
+
+.admin .EasyMDEContainer .editor-toolbar button:hover,
+.admin .EasyMDEContainer .editor-toolbar button.active {
+    border-color: var(--admin-border);
+    color: var(--site-ink);
+    background-color: var(--admin-panel);
+}
+
+.admin .EasyMDEContainer .editor-toolbar i.separator {
+    border-left-color: var(--admin-border);
+    border-right-color: transparent;
+}
+
+.admin .EasyMDEContainer .CodeMirror {
+    border-color: var(--admin-border);
+    border-radius: 0 0 var(--admin-radius-sm) var(--admin-radius-sm);
+    color: var(--site-ink);
+    background-color: var(--admin-panel);
+    font-family: var(--bs-font-monospace);
+    font-size: 0.9375rem;
+}
+
+.admin .EasyMDEContainer .CodeMirror-cursor {
+    border-left-color: var(--site-ink);
+}
+
+.admin .EasyMDEContainer .CodeMirror-selected,
+.admin .EasyMDEContainer .CodeMirror-focused .CodeMirror-selected {
+    background-color: rgba(34, 211, 238, 0.2);
+}
+
+.admin .EasyMDEContainer .editor-preview,
+.admin .EasyMDEContainer .editor-preview-side {
+    border-color: var(--admin-border);
+    color: var(--site-ink);
+    background-color: var(--site-bg);
+    /* The full preview sits inside the code editor, which uses a monospace font; use the site font like the public page. */
+    font-family: var(--bs-body-font-family);
+}
+
+.admin .EasyMDEContainer .editor-statusbar {
+    color: var(--site-muted);
+    font-family: var(--bs-font-monospace);
+    font-size: 0.75rem;
+}
+
+.admin .EasyMDEContainer.sided--no-fullscreen .editor-preview-side {
+    border-radius: 0 0 var(--admin-radius-sm) 0;
+}
+
+.admin .EasyMDEContainer .cm-s-easymde .cm-header-2 {
+    font-size: 1.25rem;
+}
+
+.admin .EasyMDEContainer .cm-s-easymde .cm-link,
+.admin .EasyMDEContainer .cm-s-easymde .cm-url {
+    color: var(--bs-link-color);
+}
+
+/* EasyMDE gives preview code blocks a light grey background. Use the public code frame instead,
+   so the preview looks exactly like the published article. */
+.admin .EasyMDEContainer .editor-preview pre,
+.admin .EasyMDEContainer .editor-preview-side pre {
+    margin: 1.5rem 0 2rem;
+    background-color: #111a2e;
+}
+
+/* Full screen and side by side must cover the sticky top bar (z-index 1020) and the form actions (1010),
+   but stay under Bootstrap modals and the offcanvas sidebar (1040 and up). */
+.admin .EasyMDEContainer .editor-toolbar.fullscreen {
+    z-index: 1032;
+}
+
+.admin .EasyMDEContainer .CodeMirror-fullscreen,
+.admin .EasyMDEContainer .editor-preview-side {
+    z-index: 1031;
+}
+
+/* EasyMDE adds a small "2" after the heading button for its Font Awesome icon; the Bootstrap icon already shows it. */
+.admin .EasyMDEContainer .editor-toolbar button.heading-2::after {
+    content: none;
+}
+
+/* EasyMDE's Markdown colours are made for a light background; lighter versions for dark mode. */
+[data-bs-theme="dark"] .admin .EasyMDEContainer .cm-s-easymde .cm-tag {
+    color: #86efac;
+}
+
+[data-bs-theme="dark"] .admin .EasyMDEContainer .cm-s-easymde .cm-attribute {
+    color: #c4b5fd;
+}
+
+[data-bs-theme="dark"] .admin .EasyMDEContainer .cm-s-easymde .cm-string {
+    color: #93c5fd;
+}
+
+[data-bs-theme="dark"] .admin .EasyMDEContainer .cm-s-easymde .cm-comment {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-bs-theme="dark"] .admin .EasyMDEContainer .cm-s-easymde .cm-quote {
+    color: var(--site-muted);
+}
+
+/* After a failed save the hidden textarea gets .is-invalid; show it on the editor too. */
+.admin .is-invalid + .EasyMDEContainer .editor-toolbar,
+.admin .is-invalid + .EasyMDEContainer .CodeMirror {
+    border-color: var(--bs-form-invalid-border-color);
+}
+
+/* Login: the entry to the admin context. */
+.admin-login {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem max(16px, 1.5rem);
+}
+
+.admin-login .panel {
+    width: 100%;
+    max-width: 24rem;
+}
+
+.admin-login .admin-brand {
+    color: var(--site-ink);
+    justify-content: center;
+    margin-bottom: 1.25rem;
+}
+
+.admin-login .admin-brand small {
+    color: var(--bs-primary);
+}
+
+[data-bs-theme="dark"] .admin-login .admin-brand img,
+[data-bs-theme="dark"] .admin-sidebar .admin-brand img {
+    filter: none;
+}

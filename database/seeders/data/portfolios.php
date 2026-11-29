@@ -1,6 +1,7 @@
 <?php
 
-// Portfolio items, newest first. Key names match the planned database columns.
+// The real projects, read by ContentSeeder. Key names match the database columns, except
+// 'technologies' (names, attached through the pivot table) and 'image' (a file in database/seeders/images).
 return [
     [
         'title' => 'Hydroponic Monitoring Simulator',
@@ -12,7 +13,7 @@ return [
             The platform runs as 22 services in Docker Compose. Each service has its own credentials, containers run as non-root users, and Traefik with Authelia is the only entry point. Prometheus and Grafana provide monitoring.
             TEXT,
         'technologies' => ['Docker', 'Python', 'Node.js', 'SvelteKit', 'MQTT', 'PostgreSQL', 'Redis', 'InfluxDB', 'Traefik', 'Authelia', 'Prometheus', 'Grafana'],
-        'image' => 'images/portfolio/hydroponic-monitoring-simulator.svg',
+        'image' => 'hydroponic-monitoring-simulator.svg',
         'context' => 'Course project',
         'repository_url' => 'https://github.com/srflmr/hydroponic-monitoring-simulator',
         'demo_url' => null,
@@ -28,7 +29,7 @@ return [
             Built with PHP and MySQL, with JavaScript and CSS for the interface.
             TEXT,
         'technologies' => ['PHP', 'MySQL', 'JavaScript', 'CSS'],
-        'image' => 'images/portfolio/detection-engineering-dashboard.svg',
+        'image' => 'detection-engineering-dashboard.svg',
         'context' => 'Course project',
         'repository_url' => 'https://github.com/srflmr/de-dashboard',
         'demo_url' => null,
@@ -44,7 +45,7 @@ return [
             It detects MD5, SHA1, SHA256, IPv4, domain, and URL indicators automatically, and recovers obfuscated values (Base64, hex, URL-encoded, defanged, and reversed) before writing the CSV.
             TEXT,
         'technologies' => ['Python', 'Textual', 'openpyxl'],
-        'image' => 'images/portfolio/m365-ioc-csv-generator.svg',
+        'image' => 'm365-ioc-csv-generator.svg',
         'context' => 'Work tool',
         'repository_url' => 'https://github.com/srflmr/m365-ioc-csv-generator',
         'demo_url' => null,
@@ -60,7 +61,7 @@ return [
             It reads indicators from CSV, converts each address to a /32 CIDR block, removes duplicates, and exports the result as JSON or TXT.
             TEXT,
         'technologies' => ['Python', 'Textual', 'Terraform'],
-        'image' => 'images/portfolio/terraform-ipv4-ioc-normalizer.svg',
+        'image' => 'terraform-ipv4-ioc-normalizer.svg',
         'context' => 'Work tool',
         'repository_url' => 'https://github.com/srflmr/terraform-ipv4-ioc-normalizer',
         'demo_url' => null,
