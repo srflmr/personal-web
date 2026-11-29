@@ -47,6 +47,32 @@
                     <p class="text-body-secondary mb-0">No comments yet.</p>
                 @endforelse
             </section>
+
+            {{-- tabindex="-1" so the page can jump here after sending, with the message or the errors in view. --}}
+            <section class="tile" id="comment-form" tabindex="-1" aria-labelledby="comment-form-heading">
+                <div class="d-flex flex-wrap align-items-baseline justify-content-between gap-2 mb-3">
+                    <h2 class="tile-label" id="comment-form-heading">Leave a comment</h2>
+                </div>
+
+                <x-flash />
+                @error('website')
+                    <div class="flash flash-error mb-3" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i><div>{{ $message }}</div></div>
+                @enderror
+
+                <form class="stack" method="POST" action="{{ route('blog.comments.store', $blog->slug) }}" novalidate>
+                    @csrf
+                    <x-form.input name="author_name" label="Name" maxlength="80" autocomplete="name" required />
+                    <x-form.textarea name="content" label="Comment" rows="4" maxlength="1000" help="Plain text, up to 1,000 characters. Links are not clickable. Comments are reviewed before they appear." required />
+
+                    {{-- Honeypot: moved off screen and hidden from screen readers and the Tab key. People leave it empty; bots that fill every field are rejected. --}}
+                    <div class="hp-field" aria-hidden="true">
+                        <label for="website">Website</label>
+                        <input id="website" name="website" type="text" tabindex="-1" autocomplete="off">
+                    </div>
+
+                    <div><button class="btn btn-dark" type="submit">Post comment</button></div>
+                </form>
+            </section>
         </div>
 
         <aside class="col-lg-4 stack">

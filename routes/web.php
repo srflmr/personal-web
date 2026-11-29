@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BlogCommentController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Manage;
@@ -20,6 +21,12 @@ Route::group(['prefix' => 'blog', 'controller' => BlogController::class], functi
     Route::get('/', 'index')->name('blog.index');
     Route::get('/{slug}', 'show')->where('slug', '[a-z0-9-]{1,170}')->name('blog.show');
 });
+
+// Public comment form; comments wait for approval before they are shown.
+Route::post('/blog/{slug}/comments', [BlogCommentController::class, 'store'])
+    ->where('slug', '[a-z0-9-]{1,170}')
+    ->middleware('throttle:comments')
+    ->name('blog.comments.store');
 
 // Sign-in pages are never stored by the browser or shared caches.
 Route::middleware(['guest', 'cache.headers:no_store;private'])->group(function () {

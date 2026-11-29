@@ -56,7 +56,7 @@ Examples: `feat(blog): add article detail page`, `fix(layout): keep navbar links
 - Controllers prepare data; views only display it. No business logic in Blade.
 - Content is read through Eloquent models; search and sort logic lives in model scopes.
 - A missing item returns 404: find it with `where('slug', ...)->firstOrFail()` on the public site and `findOrFail($id)` in the admin.
-- Form input is validated with `$request->validate()`: a type and a maximum length on every field, control characters rejected with `not_regex`. Text is cleaned first with `normalizeText()` from the base controller. Models are filled from `$validated` field by field, never from `$request->all()`.
+- Form input is validated with `$request->validate()` (or `Validator::make()` when a failed form must return to an anchor further down the page, like `#comment-form`): a type and a maximum length on every field, control characters rejected with `not_regex`. Text is cleaned first with `normalizeText()` from the base controller. Models are filled from `$validated` field by field, never from `$request->all()`.
 - Deleting moves an item to the trash (soft delete). Files are deleted only when the item is deleted permanently, in the model's `forceDeleted` event. Destructive actions are `DELETE` forms confirmed with `<x-admin.confirm-modal>`.
 - Writes that touch more than one table run in `DB::transaction()`. A failure is logged with `Log::error()`; the user sees a general message, never the exception text.
 

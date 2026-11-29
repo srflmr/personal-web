@@ -43,5 +43,14 @@ class AppServiceProvider extends ServiceProvider
                 Limit::perMinute(20)->by('ip:'.$request->ip()),
             ];
         });
+
+        // The public comment form: 3 per minute and 20 per day from one address. The address is
+        // only kept in the cache for the limiter; comments store just the name and the text.
+        RateLimiter::for('comments', function (Request $request) {
+            return [
+                Limit::perMinute(3)->by('minute:'.$request->ip()),
+                Limit::perDay(20)->by('day:'.$request->ip()),
+            ];
+        });
     }
 }

@@ -810,6 +810,15 @@ h3,
     overflow-wrap: anywhere;
 }
 
+/* Honeypot field of the comment form: off screen and hidden from assistive technology, still present for bots. */
+.hp-field {
+    position: absolute;
+    left: -10000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+}
+
 /* Empty state for lists with no results. */
 .empty-state {
     display: flex;
