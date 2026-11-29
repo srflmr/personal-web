@@ -31,6 +31,8 @@ return [
         'Blog' => [
             ['label' => 'Articles', 'icon' => 'journal-text', 'route' => 'manage.blogs.index', 'active' => ['manage.blogs.index', 'manage.blogs.edit']],
             ['label' => 'Write article', 'icon' => 'pencil-square', 'route' => 'manage.blogs.create', 'active' => ['manage.blogs.create']],
+            // 'count' names a number the sidebar shows next to the item (see AppServiceProvider).
+            ['label' => 'Comments', 'icon' => 'chat-left-text', 'route' => 'manage.comments.index', 'active' => ['manage.comments.index'], 'count' => 'pending_comments'],
         ],
     ],
 

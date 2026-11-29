@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\BlogCommentController;
 use App\Http\Controllers\BlogController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\Manage;
@@ -20,6 +21,12 @@ Route::group(['prefix' => 'blog', 'controller' => BlogController::class], functi
     Route::get('/', 'index')->name('blog.index');
     Route::get('/{slug}', 'show')->where('slug', '[a-z0-9-]{1,170}')->name('blog.show');
 });
+
+// Public comment form; comments wait for approval before they are shown.
+Route::post('/blog/{slug}/comments', [BlogCommentController::class, 'store'])
+    ->where('slug', '[a-z0-9-]{1,170}')
+    ->middleware('throttle:comments')
+    ->name('blog.comments.store');
 
 // Sign-in pages are never stored by the browser or shared caches.
 Route::middleware(['guest', 'cache.headers:no_store;private'])->group(function () {
@@ -58,6 +65,14 @@ Route::group([
         Route::post('/preview', 'preview')->middleware('throttle:60,1')->name('preview');
         Route::get('/{id}/edit', 'edit')->whereNumber('id')->name('edit');
         Route::put('/{id}', 'update')->whereNumber('id')->name('update');
+        Route::delete('/{id}', 'destroy')->whereNumber('id')->name('destroy');
+        Route::patch('/{id}/restore', 'restore')->whereNumber('id')->name('restore');
+        Route::delete('/{id}/force', 'forceDestroy')->whereNumber('id')->name('force-destroy');
+    });
+
+    Route::group(['prefix' => 'comments', 'as' => 'comments.', 'controller' => Manage\CommentController::class], function () {
+        Route::get('/', 'index')->name('index');
+        Route::patch('/{id}/approve', 'approve')->whereNumber('id')->name('approve');
         Route::delete('/{id}', 'destroy')->whereNumber('id')->name('destroy');
         Route::patch('/{id}/restore', 'restore')->whereNumber('id')->name('restore');
         Route::delete('/{id}/force', 'forceDestroy')->whereNumber('id')->name('force-destroy');
