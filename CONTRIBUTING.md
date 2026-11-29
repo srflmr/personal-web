@@ -10,6 +10,7 @@ This document describes how the project is built, reviewed, and released. It app
 - highlight.js 11.12.0 from jsDelivr with Subresource Integrity, loaded on the article page and the admin article form (`<x-code-highlight>`)
 - EasyMDE 2.21.0 from jsDelivr with Subresource Integrity, loaded on the admin article form only
 - Projects and articles are stored in MySQL (see README); profile and navigation come from `config/site.php`
+- Tests with Pest 4 on an in-memory SQLite database
 
 ## Branches
 
@@ -81,6 +82,13 @@ Examples: `feat(blog): add article detail page`, `fix(layout): keep navbar links
 ### Comments
 
 - Written in English, short, and explain *why* rather than *what*.
+
+### Tests
+
+- Tests use [Pest](https://pestphp.com/): feature tests in `tests/Feature` (routes, validation, database), unit tests in `tests/Unit` (one method on its own). File names end in `FeatureTest.php` or `UnitTest.php`.
+- Every test runs on a fresh in-memory SQLite database (`RefreshDatabase` in `tests/Pest.php`, connection in `phpunit.xml`), so it never touches the MySQL data. Uploads use `Storage::fake('public')`.
+- A change to a rule in a controller or model comes with a test for the accepted and the rejected case.
+- SQLite compares text case-sensitively, unlike the MySQL collation, so "names are unique regardless of case" is checked in the browser, not in the tests.
 
 ## Verification
 
