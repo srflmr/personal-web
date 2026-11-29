@@ -96,6 +96,46 @@ class BlogController extends Controller
         return redirect()->route('manage.blogs.index')->with('status', "Article “{$article->title}” updated.");
     }
 
+    // Soft delete: the article leaves the public site, but its data, comments, and cover are kept.
+    public function destroy(string $id): RedirectResponse
+    {
+        $article = Blog::findOrFail($id);
+        $article->delete();
+
+        $message = "“{$article->title}” moved to trash.";
+
+        if ($article->image) {
+            $message .= ' Its cover image is kept until you delete it permanently.';
+        }
+
+        return redirect()->route('manage.blogs.index')->with('status', $message);
+    }
+
+    public function restore(string $id): RedirectResponse
+    {
+        $article = Blog::onlyTrashed()->findOrFail($id);
+        $article->restore();
+
+        return redirect()->route('manage.blogs.index', ['status' => 'trash'])->with('status', "“{$article->title}” restored.");
+    }
+
+    // Only articles already in the trash can be deleted permanently; an active article gives 404.
+    // Sources and comments are deleted by the database (cascade); the cover folder by the
+    // forceDeleted event in the Blog model.
+    public function forceDestroy(Request $request, string $id): RedirectResponse
+    {
+        $article = Blog::onlyTrashed()->findOrFail($id);
+        $article->forceDelete();
+
+        Log::notice('Article deleted permanently', [
+            'id' => $article->id,
+            'title' => $article->title,
+            'user_id' => $request->user()->id,
+        ]);
+
+        return redirect()->route('manage.blogs.index', ['status' => 'trash'])->with('status', "“{$article->title}” deleted permanently.");
+    }
+
     /**
      * HTML for the editor preview, made by the same function as the public article page,
      * so raw HTML and unsafe links are removed the same way.
