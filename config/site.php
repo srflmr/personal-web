@@ -28,6 +28,10 @@ return [
             ['label' => 'Projects', 'icon' => 'grid-1x2', 'route' => 'manage.portfolios.index', 'active' => ['manage.portfolios.index', 'manage.portfolios.edit']],
             ['label' => 'New project', 'icon' => 'plus-square', 'route' => 'manage.portfolios.create', 'active' => ['manage.portfolios.create']],
         ],
+        'Blog' => [
+            ['label' => 'Articles', 'icon' => 'journal-text', 'route' => 'manage.blogs.index', 'active' => ['manage.blogs.index', 'manage.blogs.edit']],
+            ['label' => 'Write article', 'icon' => 'pencil-square', 'route' => 'manage.blogs.create', 'active' => ['manage.blogs.create']],
+        ],
     ],
 
     // 'icon' is a Bootstrap Icons name without the "bi-" prefix.

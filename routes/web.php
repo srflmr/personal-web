@@ -49,4 +49,17 @@ Route::group([
         Route::patch('/{id}/restore', 'restore')->whereNumber('id')->name('restore');
         Route::delete('/{id}/force', 'forceDestroy')->whereNumber('id')->name('force-destroy');
     });
+
+    Route::group(['prefix' => 'blogs', 'as' => 'blogs.', 'controller' => Manage\BlogController::class], function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        // Editor preview: called while typing, so it has its own limit of 60 requests per minute.
+        Route::post('/preview', 'preview')->middleware('throttle:60,1')->name('preview');
+        Route::get('/{id}/edit', 'edit')->whereNumber('id')->name('edit');
+        Route::put('/{id}', 'update')->whereNumber('id')->name('update');
+        Route::delete('/{id}', 'destroy')->whereNumber('id')->name('destroy');
+        Route::patch('/{id}/restore', 'restore')->whereNumber('id')->name('restore');
+        Route::delete('/{id}/force', 'forceDestroy')->whereNumber('id')->name('force-destroy');
+    });
 });

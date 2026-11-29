@@ -52,8 +52,7 @@ abstract class Controller
 
         foreach ($singleLine as $field) {
             if (is_string($value = $request->input($field))) {
-                $value = trim(preg_replace('/\s+/u', ' ', mb_scrub($value)));
-                $clean[$field] = $value === '' ? null : $value;
+                $clean[$field] = $this->singleLine($value);
             }
         }
 
@@ -64,5 +63,15 @@ abstract class Controller
         }
 
         $request->merge($clean);
+    }
+
+    /**
+     * One line of text: invalid UTF-8 repaired, one space between words, null when empty.
+     */
+    protected function singleLine(string $value): ?string
+    {
+        $value = trim(preg_replace('/\s+/u', ' ', mb_scrub($value)));
+
+        return $value === '' ? null : $value;
     }
 }

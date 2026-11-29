@@ -7,7 +7,8 @@ This document describes how the project is built, reviewed, and released. It app
 - PHP 8.3 or newer, Laravel 13, Blade
 - Bootstrap 5.3.9 and Bootstrap Icons 1.13.2, loaded from jsDelivr with Subresource Integrity
 - Plain CSS in `public/css` and plain JavaScript in `public/js` (no build step)
-- highlight.js 11.12.0 from jsDelivr with Subresource Integrity, loaded on the article page only
+- highlight.js 11.12.0 from jsDelivr with Subresource Integrity, loaded on the article page and the admin article form (`<x-code-highlight>`)
+- EasyMDE 2.21.0 from jsDelivr with Subresource Integrity, loaded on the admin article form only
 - Projects and articles are stored in MySQL (see README); profile and navigation come from `config/site.php`
 
 ## Branches
@@ -65,6 +66,7 @@ Examples: `feat(blog): add article detail page`, `fix(layout): keep navbar links
 - Output uses `{{ }}`. The only `{!! !!}` in the project renders article HTML produced by `Str::markdown()` with `html_input => 'strip'` and `allow_unsafe_links => false`.
 - No `@php` blocks, no inline `<script>` or `<style>`, and no `style="..."` attributes. The Content Security Policy blocks them.
 - Components are anonymous components in `resources/views/components` and declare their data with `@props`.
+- Form fields use `<x-form.input>`, `<x-form.textarea>`, and `<x-form.select>`. These take simple field names; fields with array names (`sources[0][url]`) are written in the view, with the error key in dot notation (`@error('sources.0.url')`).
 - Internal links use `route()`. Files in `public/` use `asset()`.
 - External links that open in a new tab use `target="_blank" rel="noopener noreferrer"`.
 - Images have meaningful `alt` text, explicit `width` and `height`, and `loading="lazy"` when they are below the fold.
@@ -74,6 +76,7 @@ Examples: `feat(blog): add article detail page`, `fix(layout): keep navbar links
 - Styling uses Bootstrap utilities first, then `public/css/style.css`. Colors and fonts are set through Bootstrap CSS variables.
 - Animations respect `prefers-reduced-motion`.
 - JavaScript lives in `public/js` and is loaded with `<script src>`.
+- Scripts that send requests use `fetch()` with the token from `<meta name="csrf-token">` in the `X-CSRF-TOKEN` header, and add HTML to the page only when it comes from the server's Markdown renderer; anything else is added with `textContent`.
 
 ### Comments
 

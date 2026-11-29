@@ -7,6 +7,11 @@
     --admin-radius: 0.625rem;
     --admin-radius-sm: 0.5rem;
     --admin-sidebar-width: 15.5rem;
+    --admin-content-width: 82rem;
+    /* Right padding of the top bar and the form actions. On wide screens the content stops at
+       --admin-content-width; the bars keep their full-width background, but their buttons line up with
+       the right edge of the content instead of the edge of the screen. */
+    --admin-edge: max(16px, 1.5rem, calc(100% - var(--admin-content-width) + max(16px, 1.5rem)));
     --admin-panel: var(--site-surface);
     --admin-border: var(--site-line);
     font-size: 0.9375rem;
@@ -188,7 +193,7 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.875rem max(16px, 1.5rem);
+    padding: 0.875rem var(--admin-edge) 0.875rem max(16px, 1.5rem);
     border-bottom: 1px solid var(--admin-border);
     background-color: var(--site-bg);
 }
@@ -235,8 +240,15 @@
     flex-direction: column;
     gap: 1rem;
     width: 100%;
-    max-width: 82rem;
+    max-width: var(--admin-content-width);
     padding: 1.25rem max(16px, 1.5rem) 2.5rem;
+}
+
+/* A form fills the page height, so its action bar sits at the bottom of the screen even when the form is short. */
+.admin-main > form {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
 }
 
 /* Panels: flat surfaces with a hairline border, no large tiles. */
@@ -509,6 +521,7 @@
 /* Forms: sections in panels, actions stay reachable at the bottom of the screen. */
 .form-actions {
     position: sticky;
+    margin-top: auto;
     bottom: 0;
     z-index: 1010;
     display: flex;
@@ -516,7 +529,7 @@
     align-items: center;
     justify-content: flex-end;
     gap: 0.5rem;
-    padding: 0.75rem max(16px, 1.5rem) calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    padding: 0.75rem var(--admin-edge) calc(0.75rem + env(safe-area-inset-bottom, 0px)) max(16px, 1.5rem);
     border-top: 1px solid var(--admin-border);
     background-color: var(--admin-panel);
 }
@@ -582,9 +595,130 @@
     border-radius: var(--admin-radius-sm);
 }
 
-/* The fieldset can receive focus from the error summary link; it needs no outline of its own. */
-fieldset[tabindex="-1"]:focus {
+/* Sections that receive focus from an error summary link need no outline of their own. */
+[tabindex="-1"]:focus {
     outline: none;
+}
+
+/* EasyMDE Markdown editor, styled with the admin tokens (works in light and dark). */
+.admin .EasyMDEContainer .editor-toolbar {
+    border-color: var(--admin-border);
+    border-radius: var(--admin-radius-sm) var(--admin-radius-sm) 0 0;
+    background-color: var(--site-bg);
+    opacity: 1;
+}
+
+.admin .EasyMDEContainer .editor-toolbar button {
+    color: var(--site-muted);
+}
+
+.admin .EasyMDEContainer .editor-toolbar button:hover,
+.admin .EasyMDEContainer .editor-toolbar button.active {
+    border-color: var(--admin-border);
+    color: var(--site-ink);
+    background-color: var(--admin-panel);
+}
+
+.admin .EasyMDEContainer .editor-toolbar i.separator {
+    border-left-color: var(--admin-border);
+    border-right-color: transparent;
+}
+
+.admin .EasyMDEContainer .CodeMirror {
+    border-color: var(--admin-border);
+    border-radius: 0 0 var(--admin-radius-sm) var(--admin-radius-sm);
+    color: var(--site-ink);
+    background-color: var(--admin-panel);
+    font-family: var(--bs-font-monospace);
+    font-size: 0.9375rem;
+}
+
+.admin .EasyMDEContainer .CodeMirror-cursor {
+    border-left-color: var(--site-ink);
+}
+
+.admin .EasyMDEContainer .CodeMirror-selected,
+.admin .EasyMDEContainer .CodeMirror-focused .CodeMirror-selected {
+    background-color: rgba(34, 211, 238, 0.2);
+}
+
+.admin .EasyMDEContainer .editor-preview,
+.admin .EasyMDEContainer .editor-preview-side {
+    border-color: var(--admin-border);
+    color: var(--site-ink);
+    background-color: var(--site-bg);
+    /* The full preview sits inside the code editor, which uses a monospace font; use the site font like the public page. */
+    font-family: var(--bs-body-font-family);
+}
+
+.admin .EasyMDEContainer .editor-statusbar {
+    color: var(--site-muted);
+    font-family: var(--bs-font-monospace);
+    font-size: 0.75rem;
+}
+
+.admin .EasyMDEContainer.sided--no-fullscreen .editor-preview-side {
+    border-radius: 0 0 var(--admin-radius-sm) 0;
+}
+
+.admin .EasyMDEContainer .cm-s-easymde .cm-header-2 {
+    font-size: 1.25rem;
+}
+
+.admin .EasyMDEContainer .cm-s-easymde .cm-link,
+.admin .EasyMDEContainer .cm-s-easymde .cm-url {
+    color: var(--bs-link-color);
+}
+
+/* EasyMDE gives preview code blocks a light grey background. Use the public code frame instead,
+   so the preview looks exactly like the published article. */
+.admin .EasyMDEContainer .editor-preview pre,
+.admin .EasyMDEContainer .editor-preview-side pre {
+    margin: 1.5rem 0 2rem;
+    background-color: #111a2e;
+}
+
+/* Full screen and side by side must cover the sticky top bar (z-index 1020) and the form actions (1010),
+   but stay under Bootstrap modals and the offcanvas sidebar (1040 and up). */
+.admin .EasyMDEContainer .editor-toolbar.fullscreen {
+    z-index: 1032;
+}
+
+.admin .EasyMDEContainer .CodeMirror-fullscreen,
+.admin .EasyMDEContainer .editor-preview-side {
+    z-index: 1031;
+}
+
+/* EasyMDE adds a small "2" after the heading button for its Font Awesome icon; the Bootstrap icon already shows it. */
+.admin .EasyMDEContainer .editor-toolbar button.heading-2::after {
+    content: none;
+}
+
+/* EasyMDE's Markdown colours are made for a light background; lighter versions for dark mode. */
+[data-bs-theme="dark"] .admin .EasyMDEContainer .cm-s-easymde .cm-tag {
+    color: #86efac;
+}
+
+[data-bs-theme="dark"] .admin .EasyMDEContainer .cm-s-easymde .cm-attribute {
+    color: #c4b5fd;
+}
+
+[data-bs-theme="dark"] .admin .EasyMDEContainer .cm-s-easymde .cm-string {
+    color: #93c5fd;
+}
+
+[data-bs-theme="dark"] .admin .EasyMDEContainer .cm-s-easymde .cm-comment {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-bs-theme="dark"] .admin .EasyMDEContainer .cm-s-easymde .cm-quote {
+    color: var(--site-muted);
+}
+
+/* After a failed save the hidden textarea gets .is-invalid; show it on the editor too. */
+.admin .is-invalid + .EasyMDEContainer .editor-toolbar,
+.admin .is-invalid + .EasyMDEContainer .CodeMirror {
+    border-color: var(--bs-form-invalid-border-color);
 }
 
 /* Login: the entry to the admin context. */
