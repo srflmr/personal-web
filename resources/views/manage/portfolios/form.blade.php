@@ -45,7 +45,7 @@
                     </section>
 
                     <section class="panel" aria-labelledby="technologies-heading">
-                        <div class="panel-header"><h2 id="technologies-heading">Technologies</h2></div>
+                        <div class="panel-header"><h2 id="technologies-heading">Technologies</h2><a class="small" href="{{ route('manage.technologies.index') }}">Manage list</a></div>
                         <div class="panel-body">
                             {{-- tabindex="-1" lets the error summary link move focus here. --}}
                             <fieldset id="technologies" tabindex="-1" aria-describedby="{{ $errors->has('technologies') || $errors->has('technologies.*') ? 'technologies-error ' : '' }}technologies-help">

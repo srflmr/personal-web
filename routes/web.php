@@ -70,6 +70,21 @@ Route::group([
         Route::delete('/{id}/force', 'forceDestroy')->whereNumber('id')->name('force-destroy');
     });
 
+    // Technologies and categories: one list page each, with add, rename, and delete.
+    Route::group(['prefix' => 'technologies', 'as' => 'technologies.', 'controller' => Manage\TechnologyController::class], function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::put('/{id}', 'update')->whereNumber('id')->name('update');
+        Route::delete('/{id}', 'destroy')->whereNumber('id')->name('destroy');
+    });
+
+    Route::group(['prefix' => 'categories', 'as' => 'categories.', 'controller' => Manage\CategoryController::class], function () {
+        Route::get('/', 'index')->name('index');
+        Route::post('/', 'store')->name('store');
+        Route::put('/{id}', 'update')->whereNumber('id')->name('update');
+        Route::delete('/{id}', 'destroy')->whereNumber('id')->name('destroy');
+    });
+
     Route::group(['prefix' => 'comments', 'as' => 'comments.', 'controller' => Manage\CommentController::class], function () {
         Route::get('/', 'index')->name('index');
         Route::patch('/{id}/approve', 'approve')->whereNumber('id')->name('approve');
