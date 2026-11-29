@@ -54,6 +54,8 @@ Route::group([
         Route::get('/', 'index')->name('index');
         Route::get('/create', 'create')->name('create');
         Route::post('/', 'store')->name('store');
+        // Editor preview: called while typing, so it has its own limit of 60 requests per minute.
+        Route::post('/preview', 'preview')->middleware('throttle:60,1')->name('preview');
         Route::get('/{id}/edit', 'edit')->whereNumber('id')->name('edit');
         Route::put('/{id}', 'update')->whereNumber('id')->name('update');
     });

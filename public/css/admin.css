@@ -587,6 +587,125 @@
     outline: none;
 }
 
+/* EasyMDE Markdown editor, styled with the admin tokens (works in light and dark). */
+.admin .EasyMDEContainer .editor-toolbar {
+    border-color: var(--admin-border);
+    border-radius: var(--admin-radius-sm) var(--admin-radius-sm) 0 0;
+    background-color: var(--site-bg);
+    opacity: 1;
+}
+
+.admin .EasyMDEContainer .editor-toolbar button {
+    color: var(--site-muted);
+}
+
+.admin .EasyMDEContainer .editor-toolbar button:hover,
+.admin .EasyMDEContainer .editor-toolbar button.active {
+    border-color: var(--admin-border);
+    color: var(--site-ink);
+    background-color: var(--admin-panel);
+}
+
+.admin .EasyMDEContainer .editor-toolbar i.separator {
+    border-left-color: var(--admin-border);
+    border-right-color: transparent;
+}
+
+.admin .EasyMDEContainer .CodeMirror {
+    border-color: var(--admin-border);
+    border-radius: 0 0 var(--admin-radius-sm) var(--admin-radius-sm);
+    color: var(--site-ink);
+    background-color: var(--admin-panel);
+    font-family: var(--bs-font-monospace);
+    font-size: 0.9375rem;
+}
+
+.admin .EasyMDEContainer .CodeMirror-cursor {
+    border-left-color: var(--site-ink);
+}
+
+.admin .EasyMDEContainer .CodeMirror-selected,
+.admin .EasyMDEContainer .CodeMirror-focused .CodeMirror-selected {
+    background-color: rgba(34, 211, 238, 0.2);
+}
+
+.admin .EasyMDEContainer .editor-preview,
+.admin .EasyMDEContainer .editor-preview-side {
+    border-color: var(--admin-border);
+    color: var(--site-ink);
+    background-color: var(--site-bg);
+}
+
+.admin .EasyMDEContainer .editor-statusbar {
+    color: var(--site-muted);
+    font-family: var(--bs-font-monospace);
+    font-size: 0.75rem;
+}
+
+.admin .EasyMDEContainer.sided--no-fullscreen .editor-preview-side {
+    border-radius: 0 0 var(--admin-radius-sm) 0;
+}
+
+.admin .EasyMDEContainer .cm-s-easymde .cm-header-2 {
+    font-size: 1.25rem;
+}
+
+.admin .EasyMDEContainer .cm-s-easymde .cm-link,
+.admin .EasyMDEContainer .cm-s-easymde .cm-url {
+    color: var(--bs-link-color);
+}
+
+/* EasyMDE gives preview code blocks a light grey background. Use the public code frame instead,
+   so the preview looks exactly like the published article. */
+.admin .EasyMDEContainer .editor-preview pre,
+.admin .EasyMDEContainer .editor-preview-side pre {
+    margin: 1.5rem 0 2rem;
+    background-color: #111a2e;
+}
+
+/* Full screen and side by side must cover the sticky top bar (z-index 1020) and the form actions (1010),
+   but stay under Bootstrap modals and the offcanvas sidebar (1040 and up). */
+.admin .EasyMDEContainer .editor-toolbar.fullscreen {
+    z-index: 1032;
+}
+
+.admin .EasyMDEContainer .CodeMirror-fullscreen,
+.admin .EasyMDEContainer .editor-preview-side {
+    z-index: 1031;
+}
+
+/* EasyMDE adds a small "2" after the heading button for its Font Awesome icon; the Bootstrap icon already shows it. */
+.admin .EasyMDEContainer .editor-toolbar button.heading-2::after {
+    content: none;
+}
+
+/* EasyMDE's Markdown colours are made for a light background; lighter versions for dark mode. */
+[data-bs-theme="dark"] .admin .EasyMDEContainer .cm-s-easymde .cm-tag {
+    color: #86efac;
+}
+
+[data-bs-theme="dark"] .admin .EasyMDEContainer .cm-s-easymde .cm-attribute {
+    color: #c4b5fd;
+}
+
+[data-bs-theme="dark"] .admin .EasyMDEContainer .cm-s-easymde .cm-string {
+    color: #93c5fd;
+}
+
+[data-bs-theme="dark"] .admin .EasyMDEContainer .cm-s-easymde .cm-comment {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+[data-bs-theme="dark"] .admin .EasyMDEContainer .cm-s-easymde .cm-quote {
+    color: var(--site-muted);
+}
+
+/* After a failed save the hidden textarea gets .is-invalid; show it on the editor too. */
+.admin .is-invalid + .EasyMDEContainer .editor-toolbar,
+.admin .is-invalid + .EasyMDEContainer .CodeMirror {
+    border-color: var(--bs-form-invalid-border-color);
+}
+
 /* Login: the entry to the admin context. */
 .admin-login {
     display: flex;

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Blog;
 use App\Models\Category;
 use App\Support\ImageStore;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -93,6 +94,23 @@ class BlogController extends Controller
         }
 
         return redirect()->route('manage.blogs.index')->with('status', "Article “{$article->title}” updated.");
+    }
+
+    /**
+     * HTML for the editor preview, made by the same function as the public article page,
+     * so raw HTML and unsafe links are removed the same way.
+     */
+    public function preview(Request $request): JsonResponse
+    {
+        $this->normalizeText($request, [], ['content']);
+
+        $validated = $request->validate([
+            'content' => ['nullable', 'string', 'max:50000'],
+        ]);
+
+        // cache.headers skips POST requests, so the draft HTML is marked as not storable here.
+        return response()->json(['html' => Blog::renderMarkdown($validated['content'] ?? '')])
+            ->header('Cache-Control', 'no-store, private');
     }
 
     /**

@@ -27,7 +27,7 @@ Personal website of Isrofil Amar, a cyber threat detection engineer, built with 
 | Framework | Laravel 13 with Blade templates |
 | CSS framework | Bootstrap 5.3.9 and Bootstrap Icons 1.13.2, loaded from jsDelivr with Subresource Integrity |
 | Fonts | Geist Sans and Geist Mono, self-hosted in `public/fonts` |
-| Styles and scripts | Plain CSS in `public/css/style.css` and plain JavaScript in `public/js/`, no build step; code blocks in articles are coloured by highlight.js 11.12.0 from jsDelivr with Subresource Integrity |
+| Styles and scripts | Plain CSS in `public/css/style.css` and plain JavaScript in `public/js/`, no build step; code blocks in articles are coloured by highlight.js 11.12.0, and the admin article form uses the EasyMDE 2.21.0 Markdown editor, both from jsDelivr with Subresource Integrity |
 | Content | Projects, articles, sources, and comments in MySQL; profile and navigation in `config/site.php` |
 | Database | MySQL 9.7, run locally with Docker Compose (`compose.yaml`) |
 | Tests and style | PHPUnit, Laravel Pint |
@@ -102,7 +102,8 @@ docs/screenshots/              images used in this README
 public/css/style.css           design tokens, tile layout, light and dark themes
 public/css/admin.css           admin layout, loaded only by layout.admin
 public/js/theme.js             light, dark, and auto theme switcher
-public/js/code-highlight.js    colours code blocks on the article page
+public/js/code-highlight.js    colours code blocks on the article page and in the editor preview
+public/js/article-editor.js    Markdown editor on the admin article form, with a server-rendered preview
 public/fonts/                  Geist Sans and Geist Mono (woff2) and their license
 public/images/                 profile photo, certification badges, illustrations
 resources/views/layout/        default.blade.php (public site) and admin.blade.php (sign-in and admin pages)
@@ -139,6 +140,7 @@ Output of `php artisan route:list --except-vendor`:
  GET|HEAD manage/blogs .. manage.blogs.index › Manage\BlogController@index
  POST manage/blogs .. manage.blogs.store › Manage\BlogController@store
  GET|HEAD manage/blogs/create .. manage.blogs.create › Manage\BlogController@create
+ POST manage/blogs/preview .. manage.blogs.preview › Manage\BlogController@preview
  PUT manage/blogs/{id} .. manage.blogs.update › Manage\BlogController@update
  GET|HEAD manage/blogs/{id}/edit .. manage.blogs.edit › Manage\BlogController@edit
  GET|HEAD manage/portfolios .. manage.portfolios.index › Manage\PortfolioController@index
@@ -152,7 +154,7 @@ Output of `php artisan route:list --except-vendor`:
  GET|HEAD portfolio .. portfolio.index › PortfolioController@index
  GET|HEAD portfolio/{slug} .. portfolio.show › PortfolioController@show
 
- Showing [24] routes
+ Showing [25] routes
 ```
 
 ## Architecture
@@ -183,6 +185,7 @@ flowchart LR
 - **Security headers** (`app/Http/Middleware/SecurityHeaders.php`, registered globally in `bootstrap/app.php`): `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy`, and `Cross-Origin-Opener-Policy: same-origin`. The `X-Powered-By` header is removed.
 - **Content Security Policy without `unsafe-inline`**: scripts, styles, and fonts load only from the site itself and jsDelivr. The views contain no inline scripts, inline styles, or `style` attributes, and the theme switcher is the external file `public/js/theme.js`, which sets the theme before the first paint.
 - **Output escaping**: all output uses `{{ }}`. The one exception is the article body, which is produced by `Blog::renderMarkdown()` with `html_input => 'strip'`, `allow_unsafe_links => false`, and limits on nesting depth and delimiters.
+- **Editor preview**: the admin editor does not render Markdown in the browser. It sends the text to `POST /manage/blogs/preview` (admin only, CSRF token in the `X-CSRF-TOKEN` header, at most 60 requests per minute), which answers with the HTML from `Blog::renderMarkdown()`, the same function as the public page. The editor does not save drafts in the browser.
 - **Input constraints**: slug parameters only accept `[a-z0-9-]{1,170}`, and unknown slugs return 404.
 - **Admin sign-in** (`AuthController`): Laravel's `Auth::attempt()`, one error message for every failure, a new session id after sign-in, and no "remember me". Attempts are limited to 5 per minute for one email from one address and 20 per minute from one address. Failed attempts are logged without the password.
 - **Admin password**: 16 to 128 characters, checked against known data breaches when the account is created, and hashed with Argon2id.

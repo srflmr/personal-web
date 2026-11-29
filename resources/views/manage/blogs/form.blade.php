@@ -3,6 +3,17 @@
 {{-- One form for writing ($article is new) and editing ($article exists). --}}
 @section('title', $article->exists ? 'Edit article' : 'Write article')
 
+{{-- The editor is loaded only on this page. Pinned version with Subresource Integrity; update the hash together with the version. --}}
+@push('styles')
+    <link href="https://cdn.jsdelivr.net/npm/easymde@2.21.0/dist/easymde.min.css" rel="stylesheet" integrity="sha384-ZoLYv3S+AsZX+zhbN1D1+WPpc8f+DmLfxfgw+qn0Nq8wJPOYQQXEW5ZrRhcGozlG" crossorigin="anonymous">
+@endpush
+
+@push('scripts')
+    <script src="https://cdn.jsdelivr.net/npm/easymde@2.21.0/dist/easymde.min.js" integrity="sha384-mTM6vzy+/UiHrMBClNGViM9qEv0/26iCGqpJKhSzdnjrxbKjO3vkT62ujXQ8B5iv" crossorigin="anonymous"></script>
+    <x-code-highlight />
+    <script src="{{ asset('js/article-editor.js') }}"></script>
+@endpush
+
 @section('content')
     <x-admin.topbar :section="$article->exists ? 'Blog / Articles / Edit' : 'Blog'" :title="$article->exists ? $article->title : 'New article'">
         @if ($article->exists)
@@ -40,7 +51,8 @@
                             @endif
 
                             <x-form.textarea name="excerpt" label="Summary" :value="$article->excerpt" rows="2" maxlength="300" help="Shown on cards and under the title. Up to 300 characters." required />
-                            <x-form.textarea name="content" label="Content" :value="$article->content" rows="14" maxlength="50000" class="font-monospace" help="Markdown, up to 50,000 characters. Raw HTML is removed when the article is shown. Images inside the text are not shown; use the cover image." required />
+                            {{-- article-editor.js turns this into the Markdown editor; without JavaScript it stays a plain textarea. --}}
+                            <x-form.textarea name="content" label="Content" :value="$article->content" rows="14" maxlength="50000" class="font-monospace" :data-preview-url="route('manage.blogs.preview')" help="Markdown, up to 50,000 characters. Preview shows the article exactly as visitors will see it: raw HTML is removed and code blocks are highlighted. Images inside the text are not shown; use the cover image. Previewing also keeps you signed in." required />
                         </div>
                     </section>
 

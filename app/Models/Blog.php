@@ -69,8 +69,8 @@ class Blog extends Model
     }
 
     /**
-     * Turn article Markdown into HTML. Used by the article page and, later, the editor
-     * preview, so both always use the same options:
+     * Turn article Markdown into HTML. Used by the article page and the editor preview,
+     * so both always use the same options:
      * - raw HTML is removed and unsafe links (javascript:, data:) are dropped;
      * - nesting and delimiter limits stop very large inputs from slowing the server
      *   (CommonMark has no limit by default).
