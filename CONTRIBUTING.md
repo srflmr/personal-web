@@ -65,6 +65,7 @@ Examples: `feat(blog): add article detail page`, `fix(layout): keep navbar links
 - Output uses `{{ }}`. The only `{!! !!}` in the project renders article HTML produced by `Str::markdown()` with `html_input => 'strip'` and `allow_unsafe_links => false`.
 - No `@php` blocks, no inline `<script>` or `<style>`, and no `style="..."` attributes. The Content Security Policy blocks them.
 - Components are anonymous components in `resources/views/components` and declare their data with `@props`.
+- Form fields use `<x-form.input>`, `<x-form.textarea>`, and `<x-form.select>`. These take simple field names; fields with array names (`sources[0][url]`) are written in the view, with the error key in dot notation (`@error('sources.0.url')`).
 - Internal links use `route()`. Files in `public/` use `asset()`.
 - External links that open in a new tab use `target="_blank" rel="noopener noreferrer"`.
 - Images have meaningful `alt` text, explicit `width` and `height`, and `loading="lazy"` when they are below the fold.

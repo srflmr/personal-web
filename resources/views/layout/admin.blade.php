@@ -22,12 +22,12 @@
 </head>
 <body class="admin">
     @auth
-        <a href="#content" class="skip-link visually-hidden-focusable position-absolute top-0 start-0 m-2 px-3 py-2 bg-body rounded-2 shadow-sm">Skip to main content</a>
+        <a href="#main-content" class="skip-link visually-hidden-focusable position-absolute top-0 start-0 m-2 px-3 py-2 bg-body rounded-2 shadow-sm">Skip to main content</a>
 
         <div class="admin-shell">
             <x-admin.sidebar :groups="config('site.admin_navigation')" />
 
-            <main class="admin-main" id="content">
+            <main class="admin-main" id="main-content">
                 @yield('content')
             </main>
         </div>
@@ -36,7 +36,7 @@
         @stack('modals')
     @else
         {{-- Signed out: only the sign-in page uses this layout. --}}
-        <main id="content">
+        <main id="main-content">
             @yield('content')
         </main>
     @endauth

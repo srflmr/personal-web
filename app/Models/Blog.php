@@ -27,6 +27,23 @@ class Blog extends Model
     use HasFactory, SoftDeletes;
 
     /**
+     * A URL slug made from the title once, when the article is added (it never changes afterwards).
+     * Same rules as Portfolio::uniqueSlug(): a-z, 0-9, and hyphens, at most 170 characters including
+     * a "-2", "-3" suffix, and articles in the trash count as taken.
+     */
+    public static function uniqueSlug(string $title): string
+    {
+        $base = Str::slug($title) ?: 'item';
+        $slug = rtrim(substr($base, 0, 170), '-');
+
+        for ($number = 2; static::withTrashed()->where('slug', $slug)->exists(); $number++) {
+            $slug = rtrim(substr($base, 0, 170 - strlen("-{$number}")), '-')."-{$number}";
+        }
+
+        return $slug;
+    }
+
+    /**
      * @return array<string, string>
      */
     protected function casts(): array

@@ -582,8 +582,8 @@
     border-radius: var(--admin-radius-sm);
 }
 
-/* The fieldset can receive focus from the error summary link; it needs no outline of its own. */
-fieldset[tabindex="-1"]:focus {
+/* Sections that receive focus from an error summary link need no outline of their own. */
+[tabindex="-1"]:focus {
     outline: none;
 }
 
