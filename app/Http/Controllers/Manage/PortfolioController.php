@@ -89,6 +89,45 @@ class PortfolioController extends Controller
         return redirect()->route('manage.portfolios.index')->with('status', "Project “{$project->title}” updated.");
     }
 
+    // Soft delete: the project leaves the public site, but its data and image are kept.
+    public function destroy(string $id): RedirectResponse
+    {
+        $project = Portfolio::findOrFail($id);
+        $project->delete();
+
+        $message = "“{$project->title}” moved to trash.";
+
+        if ($project->image) {
+            $message .= ' Its image is kept until you delete it permanently.';
+        }
+
+        return redirect()->route('manage.portfolios.index')->with('status', $message);
+    }
+
+    public function restore(string $id): RedirectResponse
+    {
+        $project = Portfolio::onlyTrashed()->findOrFail($id);
+        $project->restore();
+
+        return redirect()->route('manage.portfolios.index', ['status' => 'trash'])->with('status', "“{$project->title}” restored.");
+    }
+
+    // Only projects already in the trash can be deleted permanently; an active project gives 404.
+    // The image folder is deleted by the forceDeleted event in the Portfolio model.
+    public function forceDestroy(Request $request, string $id): RedirectResponse
+    {
+        $project = Portfolio::onlyTrashed()->findOrFail($id);
+        $project->forceDelete();
+
+        Log::notice('Project deleted permanently', [
+            'id' => $project->id,
+            'title' => $project->title,
+            'user_id' => $request->user()->id,
+        ]);
+
+        return redirect()->route('manage.portfolios.index', ['status' => 'trash'])->with('status', "“{$project->title}” deleted permanently.");
+    }
+
     /**
      * @return array<string, mixed>
      */

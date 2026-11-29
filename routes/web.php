@@ -45,5 +45,8 @@ Route::group([
         Route::post('/', 'store')->name('store');
         Route::get('/{id}/edit', 'edit')->whereNumber('id')->name('edit');
         Route::put('/{id}', 'update')->whereNumber('id')->name('update');
+        Route::delete('/{id}', 'destroy')->whereNumber('id')->name('destroy');
+        Route::patch('/{id}/restore', 'restore')->whereNumber('id')->name('restore');
+        Route::delete('/{id}/force', 'forceDestroy')->whereNumber('id')->name('force-destroy');
     });
 });

@@ -49,13 +49,14 @@ Examples: `feat(blog): add article detail page`, `fix(layout): keep navbar links
 
 ### Routes and controllers
 
-- Every route has a name. Collections use `.index`, single items use `.show` (`blog.index`, `blog.show`). Admin routes use Laravel's resource names (`.create`, `.store`, `.edit`, `.update`, `.destroy`).
+- Every route has a name. Collections use `.index`, single items use `.show` (`blog.index`, `blog.show`). Admin routes use Laravel's resource names (`.create`, `.store`, `.edit`, `.update`, `.destroy`), plus `.restore` and `.force-destroy` for the trash.
 - Route parameters for slugs are constrained: `->where('slug', '[a-z0-9-]{1,170}')`. Admin `{id}` parameters use `->whereNumber('id')`.
 - Controllers live in `App\Http\Controllers`, are created with `php artisan make:controller`, and declare return types (`: View`).
 - Controllers prepare data; views only display it. No business logic in Blade.
 - Content is read through Eloquent models; search and sort logic lives in model scopes.
 - A missing item returns 404: find it with `where('slug', ...)->firstOrFail()` on the public site and `findOrFail($id)` in the admin.
 - Form input is validated with `$request->validate()`: a type and a maximum length on every field, control characters rejected with `not_regex`. Text is cleaned first with `normalizeText()` from the base controller. Models are filled from `$validated` field by field, never from `$request->all()`.
+- Deleting moves an item to the trash (soft delete). Files are deleted only when the item is deleted permanently, in the model's `forceDeleted` event. Destructive actions are `DELETE` forms confirmed with `<x-admin.confirm-modal>`.
 - Writes that touch more than one table run in `DB::transaction()`. A failure is logged with `Log::error()`; the user sees a general message, never the exception text.
 
 ### Blade

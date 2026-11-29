@@ -69,6 +69,8 @@ To use an existing MySQL server instead of Docker, create an empty database and 
 
 Open http://127.0.0.1:8000 in a browser. The admin pages are at http://127.0.0.1:8000/login; the site does not link to them.
 
+Projects moved to the trash are deleted permanently, with their images, after 30 days by `php artisan model:prune`. Laravel's scheduler runs it once a day (`routes/console.php`) while `php artisan schedule:work` is running; on a server, add the cron entry for `php artisan schedule:run` from the Laravel documentation.
+
 To change the admin password, set a new `ADMIN_PASSWORD` in `.env` and run `php artisan db:seed --class=AdminSeeder`. Browsers that are still signed in are signed out.
 
 Passwords are hashed with Argon2id (`HASH_DRIVER=argon2id`). If `php -r "var_dump(defined('PASSWORD_ARGON2ID'));"` prints `false`, set `HASH_DRIVER=bcrypt` instead.
@@ -106,9 +108,10 @@ public/images/                 profile photo, certification badges, illustration
 resources/views/layout/        default.blade.php (public site) and admin.blade.php (sign-in and admin pages)
 resources/views/components/    navbar, footer, section-heading, portfolio-card, blog-card, filter-form, empty-results,
                                flash, form/input, form/textarea, admin/sidebar, admin/topbar, admin/toolbar,
-                               admin/error-summary
+                               admin/error-summary, admin/confirm-modal
 resources/views/               home, about, contact, portfolio/, blog/, auth/login, manage/, errors/ (403, 404, 419, 429)
 routes/web.php                 named routes for the site, sign-in, and the admin pages
+routes/console.php             daily schedule for model:prune (empties the trash after 30 days)
 ```
 
 ## Laravel features map
@@ -119,7 +122,7 @@ routes/web.php                 named routes for the site, sign-in, and the admin
 | Controllers | `app/Http/Controllers/HomeController.php`, `PortfolioController.php`, `BlogController.php`: read content through the Eloquent models with search, sort, and pagination, find items by slug with `firstOrFail()` (404 when missing), and pass data to the views |
 | Views and Blade | `resources/views/`: `{{ }}` output, `@foreach`, `@forelse`, `@if` / `@elseif` / `@else`, `@isset`, `@unless`, `@empty`, `@class` |
 | Layout | `resources/views/layout/default.blade.php` (public) and `layout/admin.blade.php` (sign-in and admin) with `@yield`; every page starts with `@extends(...)` and fills `@section('title')` and `@section('content')` |
-| Components | Anonymous components in `resources/views/components/` with `@props`, used as `<x-navbar>`, `<x-footer>`, `<x-section-heading>`, `<x-portfolio-card>`, `<x-blog-card>`, `<x-filter-form>`, `<x-empty-results>`, `<x-flash>`, `<x-form.input>`, `<x-form.textarea>`, and `<x-admin.sidebar>` / `<x-admin.topbar>` / `<x-admin.toolbar>` / `<x-admin.error-summary>` |
+| Components | Anonymous components in `resources/views/components/` with `@props`, used as `<x-navbar>`, `<x-footer>`, `<x-section-heading>`, `<x-portfolio-card>`, `<x-blog-card>`, `<x-filter-form>`, `<x-empty-results>`, `<x-flash>`, `<x-form.input>`, `<x-form.textarea>`, and `<x-admin.sidebar>` / `<x-admin.topbar>` / `<x-admin.toolbar>` / `<x-admin.error-summary>` / `<x-admin.confirm-modal>` |
 
 Output of `php artisan route:list --except-vendor`:
 
@@ -137,11 +140,14 @@ Output of `php artisan route:list --except-vendor`:
  POST manage/portfolios .. manage.portfolios.store › Manage\PortfolioController@store
  GET|HEAD manage/portfolios/create .. manage.portfolios.create › Manage\PortfolioController@create
  PUT manage/portfolios/{id} .. manage.portfolios.update › Manage\PortfolioController@update
+ DELETE manage/portfolios/{id} .. manage.portfolios.destroy › Manage\PortfolioController@destroy
  GET|HEAD manage/portfolios/{id}/edit .. manage.portfolios.edit › Manage\PortfolioController@edit
+ DELETE manage/portfolios/{id}/force .. manage.portfolios.force-destroy › Manage\PortfolioController@forceDestroy
+ PATCH manage/portfolios/{id}/restore .. manage.portfolios.restore › Manage\PortfolioController@restore
  GET|HEAD portfolio .. portfolio.index › PortfolioController@index
  GET|HEAD portfolio/{slug} .. portfolio.show › PortfolioController@show
 
- Showing [16] routes
+ Showing [19] routes
 ```
 
 ## Architecture
@@ -178,6 +184,7 @@ flowchart LR
 - **Authorization**: the `/manage` pages need a signed-in user whose `is_admin` flag is set (Gate `manage-content`); other users get 403. `is_admin` is not mass assignable. Open sessions are signed out when the admin password changes (`auth.session`).
 - **Admin forms**: every field has a type and a maximum length, and only validated values are saved. Text is normalized first (invalid UTF-8 repaired, line endings unified, extra spaces removed from single-line fields), control characters are rejected, links must use `http` or `https`, and dates cannot be in the future. Slugs are made by the server from the title and never read from the form.
 - **Image uploads** (`App\Support\ImageStore`): JPG, PNG, or WebP only (detected from the file contents; SVG is rejected), up to 5 MB and 6000 × 6000 px. Every image is decoded and saved again as a new WebP file with a random name, at most 2400 px on the longest side, so photo metadata such as GPS location and anything hidden in the original file are dropped. The project and its image are saved in one database transaction; the previous image is deleted only after the save succeeds.
+- **Deleting** uses three steps. "Move to trash" is a soft delete: the project leaves the public site, its image stays. "Restore" brings it back. "Delete permanently" only works on projects already in the trash, is logged, and removes the image folder through the model's `forceDeleted` event; pruning after 30 days goes through the same event. Every destructive action is a `DELETE` form with a CSRF token, confirmed in a dialog first.
 - **Admin pages** are sent with `Cache-Control: no-store, private` and a `noindex, nofollow` robots tag, and the session data is encrypted (`SESSION_ENCRYPT=true`).
 - **Third-party assets** are pinned to exact versions and loaded with `integrity` hashes. Fonts are self-hosted.
 - **External links** that open in a new tab use `rel="noopener noreferrer"`.
