@@ -31,6 +31,9 @@
                 @yield('content')
             </main>
         </div>
+
+        {{-- Confirmation dialogs sit at the end of the page, outside scrolling tables. --}}
+        @stack('modals')
     @else
         {{-- Signed out: only the sign-in page uses this layout. --}}
         <main id="content">

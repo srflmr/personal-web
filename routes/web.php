@@ -38,5 +38,15 @@ Route::group([
 ], function () {
     Route::redirect('/', '/manage/portfolios')->name('index');
 
-    Route::get('/portfolios', [Manage\PortfolioController::class, 'index'])->name('portfolios.index');
+    // {id} only accepts digits, so other values never reach the database query.
+    Route::group(['prefix' => 'portfolios', 'as' => 'portfolios.', 'controller' => Manage\PortfolioController::class], function () {
+        Route::get('/', 'index')->name('index');
+        Route::get('/create', 'create')->name('create');
+        Route::post('/', 'store')->name('store');
+        Route::get('/{id}/edit', 'edit')->whereNumber('id')->name('edit');
+        Route::put('/{id}', 'update')->whereNumber('id')->name('update');
+        Route::delete('/{id}', 'destroy')->whereNumber('id')->name('destroy');
+        Route::patch('/{id}/restore', 'restore')->whereNumber('id')->name('restore');
+        Route::delete('/{id}/force', 'forceDestroy')->whereNumber('id')->name('force-destroy');
+    });
 });

@@ -25,7 +25,8 @@ return [
     // Each admin page adds its item here when it is added.
     'admin_navigation' => [
         'Portfolio' => [
-            ['label' => 'Projects', 'icon' => 'grid-1x2', 'route' => 'manage.portfolios.index', 'active' => ['manage.portfolios.index']],
+            ['label' => 'Projects', 'icon' => 'grid-1x2', 'route' => 'manage.portfolios.index', 'active' => ['manage.portfolios.index', 'manage.portfolios.edit']],
+            ['label' => 'New project', 'icon' => 'plus-square', 'route' => 'manage.portfolios.create', 'active' => ['manage.portfolios.create']],
         ],
     ],
 

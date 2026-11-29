@@ -8,8 +8,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Prunable;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 #[Fillable([
     'title',
@@ -24,7 +27,49 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 ])]
 class Portfolio extends Model
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, Prunable, SoftDeletes;
+
+    /**
+     * Days a project stays in the trash before it is deleted permanently.
+     */
+    public const TRASH_DAYS = 30;
+
+    /**
+     * A permanent delete (from the trash or by pruning) also deletes the image folder.
+     * A soft delete keeps the files, so a restored project still has its image.
+     */
+    protected static function booted(): void
+    {
+        static::forceDeleted(function (Portfolio $portfolio) {
+            Storage::disk('public')->deleteDirectory('portfolios/'.$portfolio->id);
+        });
+    }
+
+    /**
+     * Projects that have been in the trash for TRASH_DAYS days. Used by `php artisan model:prune`,
+     * which deletes each one with forceDelete(), so the event above removes its files too.
+     */
+    public function prunable(): Builder
+    {
+        return static::onlyTrashed()->where('deleted_at', '<=', now()->subDays(self::TRASH_DAYS));
+    }
+
+    /**
+     * A URL slug made from the title once, when the project is added (it never changes afterwards).
+     * Only a-z, 0-9, and hyphens; at most 170 characters, including a "-2", "-3" suffix when the
+     * slug is taken. Projects in the trash count as taken, so a restored project keeps its URL.
+     */
+    public static function uniqueSlug(string $title): string
+    {
+        $base = Str::slug($title) ?: 'item';
+        $slug = rtrim(substr($base, 0, 170), '-');
+
+        for ($number = 2; static::withTrashed()->where('slug', $slug)->exists(); $number++) {
+            $slug = rtrim(substr($base, 0, 170 - strlen("-{$number}")), '-')."-{$number}";
+        }
+
+        return $slug;
+    }
 
     /**
      * @return array<string, string>
@@ -52,6 +97,16 @@ class Portfolio extends Model
             get: fn () => $this->image
                 ? asset('storage/'.$this->image)
                 : asset('images/placeholders/portfolio.svg'),
+        );
+    }
+
+    /**
+     * The day a project in the trash is deleted permanently.
+     */
+    protected function prunesOn(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => $this->deleted_at?->copy()->addDays(self::TRASH_DAYS),
         );
     }
 
